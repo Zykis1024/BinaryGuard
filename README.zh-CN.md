@@ -11,7 +11,7 @@
 | `bin/modelshield-cli` | `2f7c57bf1cec` | **reject** | pass |
 | `bin/modelshield-server` | `2f7c57bf1cec` | **pass** | pass |
 
-[v0.5.0 预发布版](https://github.com/Zykis1024/BinaryGuard/releases/tag/v0.5.0) · [Linux CI](https://github.com/Zykis1024/BinaryGuard/actions/workflows/ci.yml) · [Apache-2.0](LICENSE) · [安全反馈](SECURITY.md)
+[v0.5.0 预发布版](https://github.com/Zykis1024/BinaryGuard/releases/tag/v0.5.0) · [Linux CI](https://github.com/Zykis1024/BinaryGuard/actions/workflows/ci.yml) · [版本记录](CHANGELOG.md) · [交付说明](docs/release/README.md) · [Apache-2.0](LICENSE) · [安全反馈](SECURITY.md)
 
 ## 快速体验
 

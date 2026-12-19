@@ -23,3 +23,5 @@ Each report refers to the version tested at that time. The joint acceptance reco
 [0 工程初始化](phase-0-report.md) · [1 ELF 与身份](phase-1-report.md) · [2 安全策略](phase-2-report.md) · [3 进程契约](phase-3-report.md) · [4 自动化交付](phase-4-report.md) · [5 联合验收](phase-5-report.md)
 
 [Design](design.md) · [Roadmap](../ROADMAP.md) · [Security](../SECURITY.md) · [Privacy review](release/privacy.md) · [Project mark](media/mark.svg)
+
+[Changelog · 版本记录](../CHANGELOG.md) · [Release notes · 交付说明](release/README.md)
