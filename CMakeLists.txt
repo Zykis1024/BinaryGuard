@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.24)
-project(BinaryGuard VERSION 0.3.0 LANGUAGES C CXX)
+project(BinaryGuard VERSION 0.4.0 LANGUAGES C CXX)
 
 include(CTest)
 include(GNUInstallDirs)
@@ -37,7 +37,7 @@ if(BINARYGUARD_SANITIZE)
 endif()
 
 configure_file(cmake/version.hpp.in generated/binaryguard/version.hpp @ONLY)
-add_library(binaryguard_core STATIC src/core.cpp src/elf.cpp src/identity.cpp src/snapshot.cpp src/policy.cpp)
+add_library(binaryguard_core STATIC src/core.cpp src/elf.cpp src/identity.cpp src/snapshot.cpp src/policy.cpp src/audit.cpp)
 add_library(BinaryGuard::core ALIAS binaryguard_core)
 target_compile_features(binaryguard_core PUBLIC cxx_std_20)
 target_include_directories(binaryguard_core PUBLIC include "${CMAKE_CURRENT_BINARY_DIR}/generated")
@@ -57,6 +57,11 @@ if(BUILD_TESTING)
   add_test(NAME policy.rules COMMAND policy_tests "${CMAKE_CURRENT_SOURCE_DIR}/policies/modelshield-v1.json")
   add_test(NAME policy.invalid COMMAND "${Python3_EXECUTABLE}" -I
     "${CMAKE_CURRENT_SOURCE_DIR}/tests/policy_matrix.py" "$<TARGET_FILE:binaryguard>" invalid)
+  foreach(case IN ITEMS process publication)
+    add_test(NAME audit.${case} COMMAND "${Python3_EXECUTABLE}" -I
+      "${CMAKE_CURRENT_SOURCE_DIR}/tests/audit_contract.py" "$<TARGET_FILE:binaryguard>" "${case}")
+    set_tests_properties(audit.${case} PROPERTIES TIMEOUT 30)
+  endforeach()
   set(identity_cases files)
   if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
     list(APPEND identity_cases compare manifest malformed)

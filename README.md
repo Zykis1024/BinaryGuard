@@ -2,7 +2,7 @@
 
 BinaryGuard 的目标是在发布前回答两个问题。送审的 Linux 可执行文件与交付清单一致吗？最终程序满足团队约定的构建策略吗？
 
-**当前进度**　Phase 2，版本 `0.3.0`。新增 `check`，先核实发布端和推理端的 ELF 身份，再检查五项构建策略。支持 Linux AMD64 和 ARM64，只读文件，不运行待检程序。正式 `audit` 命令尚未启用。
+**当前进度**　Phase 3，版本 `0.4.0`。`audit` 已支持 ModelShield v1 进程契约，两个 Linux 目标架构的候选包均通过原版报告验证器。正式工具锁和三仓联合发布验收留在 Phase 5。
 
 [设计与接口](docs/design.md) · [分阶段实施方案](ROADMAP.md)
 
@@ -21,6 +21,21 @@ BinaryGuard 的目标是在发布前回答两个问题。送审的 Linux 可执�
 `check` 为每个程序检查 PIE、完整 RELRO、不可执行栈、动态库搜索路径和依赖白名单。全部通过返回 0，策略拒绝返回 1，两种情况都在 stdout 输出十项判定与原因。身份不符、策略无效或检查失败返回 2，错误写入 stderr。检查结果仅对本次制品和策略有效，不能用作正式发布授权。
 
 [Phase 2 验收与复现](docs/phase-2-report.md) · [策略文件](policies/modelshield-v1.json) · [C++ 接口](include/binaryguard/policy.hpp) · [双架构结果](experiments/phase-2/matrix.json)
+
+## 生成 v1 报告
+
+由调用方为每次审计分配新运行号，在交付包外创建独立目录。以下示例在仓库根目录运行，假定已有 `dist/artifacts.json` 和两个程序。
+
+```sh
+out=$(mktemp -d build/audit.XXXXXXXX) || exit 2
+run_id=$(openssl rand -hex 16) || exit 2
+./build/release/binaryguard audit --manifest dist/artifacts.json \
+  --policy policies/modelshield-v1.json --run-id "$run_id" --output "$out/report.json"
+```
+
+退出 0 表示通过，1 表示策略拒绝，2 表示输入、工具或输出错误。前两种情况保留完整判定。错误时可能没有新报告。请同时核对本次退出状态、运行号、时效、摘要和报告内容。已有文件不会被替换。`check` 适合查看每项原因。
+
+[Phase 3 验收与复现](docs/phase-3-report.md) · [v1 报告格式](contracts/v1/report.schema.json) · [跨仓验证记录](experiments/phase-3/consumer.json)
 
 ## 运行工程
 
@@ -93,7 +108,7 @@ ModelShield-CPP → 最终 CLI、服务、清单 ──→ BinaryGuard
 
 BinaryGuard 只参与交付检查。它静态读取文件，不执行待检程序，不处理用户流量、模型权重或密钥。ModelShield 控制发布决策。网关负责请求认证、内容策略与转发。
 
-## 后续正式审计的验收目标
+## 正式审计的验收目标
 
 1. 从最终 ELF 独立读取文件身份和构建属性，识别与清单不符的文件。
 2. 对两个目标分别执行五项策略，支持通过、策略拒绝、输入或工具失败三种结果。

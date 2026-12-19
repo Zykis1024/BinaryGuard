@@ -26,7 +26,7 @@ bool test_digest() {
 bool test_metadata() {
     const auto info = nlohmann::json::parse(binaryguard::version_json());
     return info.at("version").get<std::string>() == binaryguard::version
-        && info.at("audit_available").is_boolean() && !info.at("audit_available").get<bool>()
+        && info.at("audit_available").is_boolean() && info.at("audit_available").get<bool>()
         && info.at("llvm").get<std::string>().starts_with("18.")
         && info.at("json").get<std::string>().starts_with("3.");
 }

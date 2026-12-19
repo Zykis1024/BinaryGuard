@@ -53,7 +53,7 @@ ObjectKind object_kind(Bytes bytes) {
 
 std::string version_json() {
     const nlohmann::json info{
-        {"name", "binaryguard"}, {"version", version}, {"audit_available", false},
+        {"name", "binaryguard"}, {"version", version}, {"audit_available", true},
         {"llvm", LLVM_VERSION_STRING}, {"openssl", OpenSSL_version(OPENSSL_VERSION)},
         {"json", nlohmann::json::meta().at("version").at("string")}
     };

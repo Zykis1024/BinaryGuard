@@ -175,41 +175,59 @@ Findings Policy::evaluate(const Identity& id, const std::string& path) const {
         {"elf.dependencies", dependencies(id, allowed_.at(path), loaders_.at(id.architecture))}};
 }
 
+bool detail::Decision::passed() const {
+    return std::all_of(rules.begin(), rules.end(),
+                       [](const auto& pair) { return pair.second.passed; });
+}
+
+bool detail::Assessment::passed() const {
+    return std::all_of(rows.begin(), rows.end(), [](const auto& row) { return row.passed(); });
+}
+
+detail::Assessment detail::assess(const Manifest& manifest, const Policy& policy) {
+    Assessment result;
+    for (const auto& program : manifest.programs) {
+        const auto& id = program.identity;
+        auto rules = policy.evaluate(id, program.path);
+        require(rules.size() == 5, "incomplete_decision");
+        result.rows.push_back({program.path, program.role, id.architecture, id.sha256, id.build_id,
+                               std::move(rules)});
+    }
+    require(result.rows.size() == 2, "incomplete_coverage");
+    std::sort(result.rows.begin(), result.rows.end(),
+              [](const auto& a, const auto& b) { return a.path < b.path; });
+    return result;
+}
+
 CheckResult check_manifest(const std::string& manifest_path, const std::string& policy_path) {
     const std::filesystem::path file(policy_path);
     const detail::Directory dir(file.parent_path().string());
-    const auto bytes = dir.read(file.filename().string(), detail::max_manifest);
-    const auto policy = Policy::parse(bytes);
-    auto manifest = detail::load_verified(manifest_path);
-    std::sort(manifest.programs.begin(), manifest.programs.end(),
-              [](const auto& a, const auto& b) { return a.path < b.path; });
-
-    bool passed = true;
+    const auto source = detail::read_document(dir, file.filename().string());
+    const auto policy = Policy::parse(source.bytes);
+    const auto manifest = detail::load_verified(manifest_path);
+    const auto assessment = detail::assess(manifest, policy);
+    const bool passed = assessment.passed();
     Json results = Json::array();
-    for (const auto& program : manifest.programs) {
-        const auto& id = program.identity;
-        bool accepted = true;
+    for (const auto& row : assessment.rows) {
         Json rules = Json::object();
-        for (const auto& [key, finding] : policy.evaluate(id, program.path)) {
-            accepted &= finding.passed;
+        for (const auto& [key, finding] : row.rules) {
             rules[key] = {{"decision", finding.passed ? "pass" : "reject"},
                           {"reason", finding.reason}};
         }
-        results.push_back({{"path", program.path},
-                           {"role", program.role},
-                           {"architecture", id.architecture},
-                           {"sha256", id.sha256},
-                           {"build_id", id.build_id},
-                           {"decision", accepted ? "pass" : "reject"},
+        results.push_back({{"path", row.path},
+                           {"role", row.role},
+                           {"architecture", row.architecture},
+                           {"sha256", row.sha256},
+                           {"build_id", row.build_id},
+                           {"decision", row.passed() ? "pass" : "reject"},
                            {"rules", std::move(rules)}});
-        passed &= accepted;
     }
     Json output = {{"mode", "check"},
                    {"tool_version", version},
                    {"revision", manifest.revision},
                    {"version", manifest.version},
                    {"manifest_sha256", manifest.sha256},
-                   {"policy_sha256", sha256(bytes)},
+                   {"policy_sha256", source.digest},
                    {"decision", passed ? "pass" : "reject"},
                    {"artifacts", std::move(results)}};
     return {passed, output.dump()};

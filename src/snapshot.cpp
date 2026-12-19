@@ -3,6 +3,8 @@
 
 #include <cerrno>
 #include <fcntl.h>
+#include <openssl/rand.h>
+#include <signal.h>
 #include <sys/stat.h>
 #include <unistd.h>
 
@@ -108,5 +110,93 @@ std::vector<std::byte> Directory::read(const std::string& relative, std::size_t 
     if (!unchanged(before, metadata(file.get())))
         throw InputError("file_changed");
     return bytes;
+}
+
+// Compare directory identities, not path prefixes. Reject aliases of the package
+// itself and its descendants, including when the working directory is inside it.
+void Directory::require_outside(const Directory& package) const {
+    auto identity = [](int fd) {
+        struct stat st {};
+        if (::fstat(fd, &st) != 0)
+            throw InputError("output_directory");
+        return std::pair{st.st_dev, st.st_ino};
+    };
+    const auto root = identity(package.fd_);
+    Handle current(::fcntl(fd_, F_DUPFD_CLOEXEC, 0));
+    for (unsigned depth = 0; depth < 256; ++depth) {
+        const auto here = identity(current.get());
+        if (here == root)
+            throw InputError("output_inside_package");
+        current.descend("..");
+        if (identity(current.get()) == here)
+            return;
+    }
+    throw InputError("output_directory");
+}
+
+namespace {
+// Delay ordinary termination signals only while a staging name exists.
+class PublicationMask {
+  public:
+    PublicationMask() {
+        sigset_t mask;
+        sigemptyset(&mask);
+        for (int signal : {SIGINT, SIGTERM, SIGHUP})
+            sigaddset(&mask, signal);
+        if (::sigprocmask(SIG_BLOCK, &mask, &previous_) != 0)
+            throw InputError("signal_mask");
+    }
+    ~PublicationMask() { ::sigprocmask(SIG_SETMASK, &previous_, nullptr); }
+
+  private:
+    sigset_t previous_{};
+};
+
+struct StagedName {
+    int directory;
+    const std::string& name;
+    ~StagedName() { ::unlinkat(directory, name.c_str(), 0); }
+};
+} // namespace
+
+void Directory::publish(const std::string& leaf, const std::string& data) const {
+    if (leaf.empty() || leaf == "." || leaf == ".." || leaf.find('/') != std::string::npos ||
+        leaf.find('\0') != std::string::npos)
+        throw InputError("output_name");
+
+    unsigned char random[16];
+    if (RAND_bytes(random, sizeof(random)) != 1)
+        throw InputError("output_random");
+    std::string temp = ".binaryguard-";
+    constexpr char digits[] = "0123456789abcdef";
+    for (auto b : random) {
+        temp += digits[b >> 4];
+        temp += digits[b & 15];
+    }
+    if (leaf == temp)
+        throw InputError("output_name");
+    PublicationMask mask;
+    Handle file(
+        ::openat(fd_, temp.c_str(), O_WRONLY | O_CREAT | O_EXCL | O_CLOEXEC | O_NOFOLLOW, 0600));
+    StagedName cleanup{fd_, temp};
+    // A restrictive caller umask must not leave a successful but unreadable report.
+    if (::fchmod(file.get(), 0600) != 0)
+        throw InputError("output_mode");
+    std::size_t offset = 0;
+    while (offset < data.size()) {
+        const auto count = ::write(file.get(), data.data() + offset, data.size() - offset);
+        if (count < 0 && errno == EINTR)
+            continue;
+        if (count <= 0)
+            throw InputError("output_write");
+        offset += static_cast<std::size_t>(count);
+    }
+    if (::fsync(file.get()) != 0 || ::close(file.release()) != 0)
+        throw InputError("output_sync");
+
+    // A hard link publishes a complete inode and never replaces an existing
+    // entry, even if another auditor won the race or the leaf is a symlink.
+    if (::linkat(fd_, temp.c_str(), fd_, leaf.c_str(), 0) != 0)
+        throw InputError(errno == EEXIST ? "output_exists" : "output_publish");
 }
 } // namespace binaryguard::detail

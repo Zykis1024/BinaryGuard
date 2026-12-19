@@ -1,16 +1,39 @@
+#include "binaryguard/audit.hpp"
 #include "binaryguard/core.hpp"
 #include "binaryguard/identity.hpp"
 #include "binaryguard/policy.hpp"
 #include "binaryguard/version.hpp"
 
+#include <csignal>
 #include <exception>
 #include <iostream>
+#include <map>
 #include <string_view>
+
+namespace {
+binaryguard::AuditRequest arguments(char** argv) {
+    binaryguard::AuditRequest request;
+    std::map<std::string_view, std::string*> options{{"--manifest", &request.manifest},
+                                                     {"--policy", &request.policy},
+                                                     {"--run-id", &request.run_id},
+                                                     {"--output", &request.output}};
+    for (int i = 2; i < 10; i += 2) {
+        auto option = options.find(argv[i]);
+        std::string_view value = argv[i + 1];
+        if (option == options.end() || value.empty() || value.starts_with("--"))
+            throw binaryguard::InputError("audit_arguments");
+        *option->second = value;
+        options.erase(option);
+    }
+    return request;
+}
+} // namespace
 
 int main(int argc, char** argv) {
     constexpr std::string_view usage =
         "Usage: binaryguard version [--json] | inspect FILE | verify --manifest PATH | check "
-        "--manifest PATH --policy FILE | --help\n";
+        "--manifest PATH --policy FILE | audit --manifest PATH --policy FILE --run-id HEX32 "
+        "--output NEW | --help\n";
     const std::string_view command = argc > 1 ? argv[1] : "";
     try {
         if (argc == 2 && command == "--help") {
@@ -30,6 +53,11 @@ int main(int argc, char** argv) {
             if (!std::cout.flush())
                 return 2;
             return result.passed ? 0 : 1;
+        } else if (argc == 10 && command == "audit") {
+            // A file-size limit must become a handled write failure.
+            if (std::signal(SIGXFSZ, SIG_IGN) == SIG_ERR)
+                throw binaryguard::InputError("signal_setup");
+            return binaryguard::audit(arguments(argv)) ? 0 : 1;
         } else {
             std::cerr << usage;
             return 2;

@@ -15,6 +15,9 @@ class Directory {
     ~Directory();
     [[nodiscard]] std::vector<std::byte> read(const std::string& relative, std::size_t limit) const;
 
+    void require_outside(const Directory& package) const;
+    void publish(const std::string& leaf, const std::string& data) const;
+
   private:
     int fd_;
 };

@@ -1,0 +1,150 @@
+{
+  "cases": {
+    "amd64": {
+      "blocked": {
+        "aggregate": "aggregate_decision",
+        "digest": "artifact_mismatch",
+        "duplicate": "coverage",
+        "exit": "exit_mismatch",
+        "fixture": "wrong_run_type",
+        "future": "stale_report",
+        "item": "item_decision",
+        "manifest": "manifest_mismatch",
+        "missing": "coverage",
+        "no_pin": "binaryguard_unpinned",
+        "no_report": "missing_or_unsafe_file",
+        "over_budget": "stale_report",
+        "partial": "partial_error",
+        "past": "stale_report",
+        "policy": "policy_mismatch",
+        "replay": "wrong_run",
+        "rule": "unexpected_fields",
+        "tool_digest": "tool_digest",
+        "tool_version": "tool_mismatch"
+      },
+      "pass_example": {
+        "artifacts": [
+          {
+            "build_id": "d0b71b433b9c0603a95634d4e965d90acfd5a2fa",
+            "decision": "pass",
+            "path": "bin/modelshield-cli",
+            "rules": {
+              "elf.dependencies": "pass",
+              "elf.full_relro": "pass",
+              "elf.no_search_path": "pass",
+              "elf.nx_stack": "pass",
+              "elf.pie": "pass"
+            },
+            "sha256": "5d40f080e7e044ad38777dc5da011182529c21d2d5c9e066f42b980b36e46a06"
+          },
+          {
+            "build_id": "9346b5adc9ea2f5a10ebe5293eec0d29faf25e24",
+            "decision": "pass",
+            "path": "bin/modelshield-server",
+            "rules": {
+              "elf.dependencies": "pass",
+              "elf.full_relro": "pass",
+              "elf.no_search_path": "pass",
+              "elf.nx_stack": "pass",
+              "elf.pie": "pass"
+            },
+            "sha256": "641354afbebc9969305f6858d5a56fe4fb33e7c7f8e81802b18e668684c3905f"
+          }
+        ],
+        "created_at": 1797672131,
+        "decision": "pass",
+        "manifest_sha256": "73ab32841fa8bf445fb98de4f9c5a72eee22c92866ab239eff1405823db5d946",
+        "policy_sha256": "2552f0389627e406b818d3678f148207ea9e3a32baf2208bb51f193b7b073cf0",
+        "run_id": "7d34efdd92033c3ce7fe825aafcb55aa",
+        "run_type": "audit",
+        "schema": 1,
+        "tool": {
+          "name": "binaryguard",
+          "version": "0.4.0"
+        }
+      },
+      "report_sha256": {
+        "error": "8ad2d12efccbf9081f251c3f471851dc0a28bb359cd18fa0bb24e0ee5348fc2e",
+        "pass": "cc094b843a27581d985070b02be933b4165d2ee5f0ac0c4551dfd8d2a3f09e9b",
+        "reject": "e9ee8128a1999ad1e8b652649e580724760be63ef50169fcfcdc4bfd8fcdb061"
+      },
+      "strict_policy_sha256": "3166e20720cf84f9735f89f86610d911d358cf5cc3b2fa5e01fbabaa9a6e44ff"
+    },
+    "arm64": {
+      "blocked": {
+        "aggregate": "aggregate_decision",
+        "digest": "artifact_mismatch",
+        "duplicate": "coverage",
+        "exit": "exit_mismatch",
+        "fixture": "wrong_run_type",
+        "future": "stale_report",
+        "item": "item_decision",
+        "manifest": "manifest_mismatch",
+        "missing": "coverage",
+        "no_pin": "binaryguard_unpinned",
+        "no_report": "missing_or_unsafe_file",
+        "over_budget": "stale_report",
+        "partial": "partial_error",
+        "past": "stale_report",
+        "policy": "policy_mismatch",
+        "replay": "wrong_run",
+        "rule": "unexpected_fields",
+        "tool_digest": "tool_digest",
+        "tool_version": "tool_mismatch"
+      },
+      "pass_example": {
+        "artifacts": [
+          {
+            "build_id": "fcc75a7a4c61f4e91ed49842ea6e473b2316a9a6",
+            "decision": "pass",
+            "path": "bin/modelshield-cli",
+            "rules": {
+              "elf.dependencies": "pass",
+              "elf.full_relro": "pass",
+              "elf.no_search_path": "pass",
+              "elf.nx_stack": "pass",
+              "elf.pie": "pass"
+            },
+            "sha256": "a4685e32b33511ea970302fb8dd7b7112809e98ab4e87c1966c7cd6604808f8e"
+          },
+          {
+            "build_id": "f6ab09d13ede6712ed1a175fb07f37d3afcebe4a",
+            "decision": "pass",
+            "path": "bin/modelshield-server",
+            "rules": {
+              "elf.dependencies": "pass",
+              "elf.full_relro": "pass",
+              "elf.no_search_path": "pass",
+              "elf.nx_stack": "pass",
+              "elf.pie": "pass"
+            },
+            "sha256": "0502372046a668939413007ad05d0818baf293d7ea9d1ce5cadb83b234c9fdb8"
+          }
+        ],
+        "created_at": 1797672131,
+        "decision": "pass",
+        "manifest_sha256": "ceeaa993250e1c10b477159c260aedd21fda66b1a1bef7f302600b151ba09641",
+        "policy_sha256": "2552f0389627e406b818d3678f148207ea9e3a32baf2208bb51f193b7b073cf0",
+        "run_id": "145d8aa4aced9f99b253fca486bd900e",
+        "run_type": "audit",
+        "schema": 1,
+        "tool": {
+          "name": "binaryguard",
+          "version": "0.4.0"
+        }
+      },
+      "report_sha256": {
+        "error": "9205a8146152dfac29f72a33f1ad8c74861d83e8468503ec2d90e46cee1ccf6e",
+        "pass": "0e9a6ac206f889cc26f23eb3e3977fef7da44189e2895238f6273e0bb5b96032",
+        "reject": "1a3945a8fd8bd9a45b53f80780ee9087d115d92cd7e192b30707153e42c45b15"
+      },
+      "strict_policy_sha256": "3166e20720cf84f9735f89f86610d911d358cf5cc3b2fa5e01fbabaa9a6e44ff"
+    }
+  },
+  "modelshield_commit": "66ba940cd6c0f1a8fd0ab9a8005967b60bc0ca68",
+  "schema_sha256": "5c4b6783416481a9af1ef0ff9b9494666213c51fd77eede3e2d3b1437fa41558",
+  "test_only_pin": {
+    "sha256": "39368cf03fa03bbe3f82980f27bcd29efc242758db17a8b683868bd0ed6db8eb",
+    "version": "0.4.0"
+  }
+}

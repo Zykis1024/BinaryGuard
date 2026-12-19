@@ -9,6 +9,7 @@ import sys
 import tempfile
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+from audit_contract import audit_case, race
 from identity import ROOT, ROLES, TARGETS, check, reference, run
 
 POLICY = ROOT / "policies/modelshield-v1.json"
@@ -134,6 +135,7 @@ def matrix(cli, root, arch, compiler, strip):
                 print([line.strip() for line in output.splitlines()
                        if any(key in line for key in indicators)], file=sys.stderr)
             raise
+        audit_case(cli, manifest, POLICY, root / f"{arch}-{case}.json", exit_code, rows)
         summary[case] = {}
         for row, record in zip(rows, records):
             check(all(row[k] == record[k] for k in ("role", "architecture", "sha256", "build_id")),
@@ -149,6 +151,7 @@ def matrix(cli, root, arch, compiler, strip):
             check(row["decision"] == ("reject" if rejected else "pass"), "artifact decision")
             summary[case][row["role"]] = rejected
         if case == "baseline":
+            race(cli, manifest, root / f"{arch}-race.json", rows)
             custom = json.loads(POLICY.read_bytes())
             custom["programs"][ROLES["inference"]]["additional"] = []
             stricter = directory / "stricter.json"
@@ -168,9 +171,11 @@ def matrix(cli, root, arch, compiler, strip):
                 record["needed"].reverse()
             manifest.write_text(json.dumps(config))
             check(invoke(cli, manifest, policy_path, exit_code) == rows, "order changed decisions")
+            audit_case(cli, manifest, policy_path, root / f"{arch}-{case}-order.json", exit_code, rows)
             records[-1]["sha256"] = "0" * 64
             manifest.write_text(json.dumps(config))
             check(invoke(cli, manifest, POLICY, 2) == "digest_mismatch", "input error precedence")
+            audit_case(cli, manifest, POLICY, root / f"{arch}-{case}-error.json", 2)
     return summary
 
 

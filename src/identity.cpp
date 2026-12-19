@@ -130,14 +130,23 @@ std::string inspect_file(const std::string& path) {
     return facts(identify(dir.read(file.filename().string(), detail::max_program))).dump();
 }
 
+detail::Document detail::read_document(const Directory& dir, const std::string& leaf) {
+    auto bytes = dir.read(leaf, max_manifest);
+    auto digest = sha256(bytes);
+    return {std::move(bytes), std::move(digest)};
+}
+
 detail::Manifest detail::load_verified(const std::string& path) {
     const std::filesystem::path file(path);
     const Directory dir(file.parent_path().string());
-    const auto bytes = dir.read(file.filename().string(), detail::max_manifest);
+    return verify_snapshot(dir, read_document(dir, file.filename().string()));
+}
+
+detail::Manifest detail::verify_snapshot(const Directory& dir, const Document& document) {
     try {
-        const auto data = parse_json(bytes);
+        const auto data = parse_json(document.bytes);
         validate_rows(data);
-        Manifest result{sha256(bytes),
+        Manifest result{document.digest,
                         data.at("revision").get<std::string>(),
                         data.at("version").get<std::string>(),
                         {}};
