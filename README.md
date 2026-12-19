@@ -2,7 +2,9 @@
 
 BinaryGuard 的目标是在发布前回答两个问题。送审的 Linux 可执行文件与交付清单一致吗？最终程序满足团队约定的构建策略吗？
 
-**当前进度**　Phase 3，版本 `0.4.0`。`audit` 已支持 ModelShield v1 进程契约，两个 Linux 目标架构的候选包均通过原版报告验证器。正式工具锁和三仓联合发布验收留在 Phase 5。
+**当前进度**　Phase 4，版本 `0.5.0`。已加入异常回归、独立进程性能测量、Linux 候选包和干净环境验收。正式工具锁与三仓联合验收留在 Phase 5。
+
+[Phase 4 验收报告](docs/phase-4-report.md) · [安装与校验](docs/installation.md) · [原始测量](experiments/phase-4/linux-arm64.json)
 
 [设计与接口](docs/design.md) · [分阶段实施方案](ROADMAP.md)
 
@@ -91,6 +93,17 @@ python3 -I tests/identity.py build/release/binaryguard replay --dest build/linux
 ./tools/policy-matrix.sh >build/policy-matrix.json
 cmp build/policy-matrix.json experiments/phase-2/matrix.json
 ```
+
+## 生成 Linux 发行候选
+
+准备好上面的开发镜像与交叉编译镜像后，在干净的 Git 工作区运行。脚本从当前提交的源码归档重新构建，在 `build/delivery/` 下生成独立目录。包名中的架构指运行 BinaryGuard 的 CPU。每个包都支持审计两种架构的 ELF。首次验证可能需要拉取固定摘要的 Ubuntu 24.04 镜像。
+
+```sh
+./tools/candidate.sh
+python3 -I tests/evidence.py
+```
+
+GitHub Actions 的 Release 作业也会生成相同结构的候选包。下载后先按[安装说明](docs/installation.md)核对来源和文件摘要。
 
 ## 三个仓库如何配合
 

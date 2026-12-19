@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.24)
-project(BinaryGuard VERSION 0.4.0 LANGUAGES C CXX)
+project(BinaryGuard VERSION 0.5.0 LANGUAGES C CXX)
 
 include(CTest)
 include(GNUInstallDirs)
@@ -47,6 +47,11 @@ target_link_libraries(binaryguard_core PRIVATE bg_options LLVMObject OpenSSL::Cr
 
 add_executable(binaryguard app/main.cpp)
 target_link_libraries(binaryguard PRIVATE BinaryGuard::core bg_options)
+if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
+  target_compile_options(bg_options INTERFACE -fstack-protector-strong)
+  target_link_options(binaryguard PRIVATE -pie -Wl,-z,relro,-z,now,-z,noexecstack)
+  set_target_properties(binaryguard binaryguard_core PROPERTIES POSITION_INDEPENDENT_CODE ON)
+endif()
 install(TARGETS binaryguard RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
 
 if(BUILD_TESTING)
@@ -62,6 +67,14 @@ if(BUILD_TESTING)
       "${CMAKE_CURRENT_SOURCE_DIR}/tests/audit_contract.py" "$<TARGET_FILE:binaryguard>" "${case}")
     set_tests_properties(audit.${case} PROPERTIES TIMEOUT 30)
   endforeach()
+  add_test(NAME benchmark.evidence COMMAND "${Python3_EXECUTABLE}" -I
+    "${CMAKE_CURRENT_SOURCE_DIR}/tests/evidence.py")
+  add_executable(audit_cycles tests/audit_cycles.cpp)
+  target_link_libraries(audit_cycles PRIVATE BinaryGuard::core bg_options)
+  add_test(NAME audit.cycles COMMAND "${Python3_EXECUTABLE}" -I
+    "${CMAKE_CURRENT_SOURCE_DIR}/tests/limits.py" "$<TARGET_FILE:binaryguard>"
+    "$<TARGET_FILE:audit_cycles>")
+  set_tests_properties(audit.cycles PROPERTIES TIMEOUT 150)
   set(identity_cases files)
   if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
     list(APPEND identity_cases compare manifest malformed)

@@ -15,7 +15,7 @@ ROOT = Path(__file__).resolve().parents[1]
 POLICY = ROOT / "policies/modelshield-v1.json"
 SCHEMA = ROOT / "contracts/v1/report.schema.json"
 PIN = "5c4b6783416481a9af1ef0ff9b9494666213c51fd77eede3e2d3b1437fa41558"
-VERSION = "0.4.0"
+VERSION = "0.5.0"
 
 
 def require(ok, message):
