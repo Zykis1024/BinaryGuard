@@ -1,0 +1,119 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="370" viewBox="0 0 1120 370" role="img">
+<title>Elapsed audit time on Linux ARM64, excluding warmups</title>
+<rect width="1120" height="370" rx="16" fill="#f5f7fd"/>
+<g font-family="Arial, Helvetica, sans-serif" fill="#15253f">
+<text x="26" y="42" font-size="25" font-weight="700" text-anchor="start">CLI audit time (ms)</text>
+<text x="26" y="72" font-size="17" font-weight="400" text-anchor="start">Linux ARM64 host   /   Two ELF files per process</text>
+<text x="55" y="292.0" font-size="17" font-weight="400" text-anchor="end">3.5</text>
+<path d="M68 286.0H672" stroke="#cdd5e7" stroke-width="1.4"/>
+<text x="55" y="247.0" font-size="17" font-weight="400" text-anchor="end">4.0</text>
+<path d="M68 241.0H672" stroke="#cdd5e7" stroke-width="1.4"/>
+<text x="55" y="202.0" font-size="17" font-weight="400" text-anchor="end">4.5</text>
+<path d="M68 196.0H672" stroke="#cdd5e7" stroke-width="1.4"/>
+<text x="55" y="157.0" font-size="17" font-weight="400" text-anchor="end">5.0</text>
+<path d="M68 151.0H672" stroke="#cdd5e7" stroke-width="1.4"/>
+<text x="55" y="112.0" font-size="17" font-weight="400" text-anchor="end">5.5</text>
+<path d="M68 106.0H672" stroke="#cdd5e7" stroke-width="1.4"/>
+<text x="76" y="313" font-size="17" font-weight="400" text-anchor="middle">1</text>
+<text x="211" y="313" font-size="17" font-weight="400" text-anchor="middle">10</text>
+<text x="361" y="313" font-size="17" font-weight="400" text-anchor="middle">20</text>
+<text x="511" y="313" font-size="17" font-weight="400" text-anchor="middle">30</text>
+<text x="661" y="313" font-size="17" font-weight="400" text-anchor="middle">40</text>
+<text x="370" y="346" font-size="17" font-weight="400" text-anchor="middle">Measured run per target</text>
+<text x="720" y="123" font-size="19" font-weight="700" text-anchor="start">Target</text>
+<text x="884" y="123" font-size="19" font-weight="700" text-anchor="start">Median</text>
+<text x="1000" y="123" font-size="19" font-weight="700" text-anchor="start">P95</text>
+<polyline points="76,191.53 91,147.82 106,216.79 121,194.82 136,225.16 151,193.21 166,212.54 181,190.21 196,202.97 211,220.67 226,233.51 241,222.00 256,228.52 271,198.72 286,208.88 301,197.02 316,191.03 331,195.08 346,220.17 361,227.45 376,234.39 391,196.44 406,206.89 421,188.07 436,221.65 451,221.68 466,223.12 481,227.84 496,198.67 511,188.63 526,222.87 541,180.86 556,225.16 571,188.78 586,197.35 601,190.26 616,226.30 631,221.52 646,197.24 661,225.31" fill="none" stroke="#4b51b3" stroke-width="2"/>
+<circle cx="76" cy="191.53" r="3" fill="#4b51b3"/>
+<circle cx="91" cy="147.82" r="3" fill="#4b51b3"/>
+<circle cx="106" cy="216.79" r="3" fill="#4b51b3"/>
+<circle cx="121" cy="194.82" r="3" fill="#4b51b3"/>
+<circle cx="136" cy="225.16" r="3" fill="#4b51b3"/>
+<circle cx="151" cy="193.21" r="3" fill="#4b51b3"/>
+<circle cx="166" cy="212.54" r="3" fill="#4b51b3"/>
+<circle cx="181" cy="190.21" r="3" fill="#4b51b3"/>
+<circle cx="196" cy="202.97" r="3" fill="#4b51b3"/>
+<circle cx="211" cy="220.67" r="3" fill="#4b51b3"/>
+<circle cx="226" cy="233.51" r="3" fill="#4b51b3"/>
+<circle cx="241" cy="222.00" r="3" fill="#4b51b3"/>
+<circle cx="256" cy="228.52" r="3" fill="#4b51b3"/>
+<circle cx="271" cy="198.72" r="3" fill="#4b51b3"/>
+<circle cx="286" cy="208.88" r="3" fill="#4b51b3"/>
+<circle cx="301" cy="197.02" r="3" fill="#4b51b3"/>
+<circle cx="316" cy="191.03" r="3" fill="#4b51b3"/>
+<circle cx="331" cy="195.08" r="3" fill="#4b51b3"/>
+<circle cx="346" cy="220.17" r="3" fill="#4b51b3"/>
+<circle cx="361" cy="227.45" r="3" fill="#4b51b3"/>
+<circle cx="376" cy="234.39" r="3" fill="#4b51b3"/>
+<circle cx="391" cy="196.44" r="3" fill="#4b51b3"/>
+<circle cx="406" cy="206.89" r="3" fill="#4b51b3"/>
+<circle cx="421" cy="188.07" r="3" fill="#4b51b3"/>
+<circle cx="436" cy="221.65" r="3" fill="#4b51b3"/>
+<circle cx="451" cy="221.68" r="3" fill="#4b51b3"/>
+<circle cx="466" cy="223.12" r="3" fill="#4b51b3"/>
+<circle cx="481" cy="227.84" r="3" fill="#4b51b3"/>
+<circle cx="496" cy="198.67" r="3" fill="#4b51b3"/>
+<circle cx="511" cy="188.63" r="3" fill="#4b51b3"/>
+<circle cx="526" cy="222.87" r="3" fill="#4b51b3"/>
+<circle cx="541" cy="180.86" r="3" fill="#4b51b3"/>
+<circle cx="556" cy="225.16" r="3" fill="#4b51b3"/>
+<circle cx="571" cy="188.78" r="3" fill="#4b51b3"/>
+<circle cx="586" cy="197.35" r="3" fill="#4b51b3"/>
+<circle cx="601" cy="190.26" r="3" fill="#4b51b3"/>
+<circle cx="616" cy="226.30" r="3" fill="#4b51b3"/>
+<circle cx="631" cy="221.52" r="3" fill="#4b51b3"/>
+<circle cx="646" cy="197.24" r="3" fill="#4b51b3"/>
+<circle cx="661" cy="225.31" r="3" fill="#4b51b3"/>
+<circle cx="729" cy="165.00" r="7" fill="#4b51b3"/>
+<text x="749" y="171" font-size="19" font-weight="700" text-anchor="start">AMD64</text>
+<text x="884" y="171" font-size="20" font-weight="400" text-anchor="start">4.368</text>
+<text x="1000" y="171" font-size="20" font-weight="400" text-anchor="start">4.588</text>
+<polyline points="76,232.09 91,174.86 106,242.54 121,237.95 136,240.91 151,241.53 166,238.49 181,244.55 196,246.23 211,238.01 226,234.31 241,247.00 256,239.84 271,254.83 286,238.99 301,247.01 316,246.15 331,246.30 346,242.29 361,247.70 376,249.51 391,243.48 406,248.86 421,237.31 436,236.76 451,239.11 466,236.23 481,237.70 496,241.91 511,255.27 526,249.03 541,248.64 556,240.51 571,251.05 586,242.57 601,239.16 616,236.87 631,238.73 646,244.24 661,249.61" fill="none" stroke="#007765" stroke-width="2"/>
+<rect x="73" y="229.09" width="6" height="6" fill="#007765"/>
+<rect x="88" y="171.86" width="6" height="6" fill="#007765"/>
+<rect x="103" y="239.54" width="6" height="6" fill="#007765"/>
+<rect x="118" y="234.95" width="6" height="6" fill="#007765"/>
+<rect x="133" y="237.91" width="6" height="6" fill="#007765"/>
+<rect x="148" y="238.53" width="6" height="6" fill="#007765"/>
+<rect x="163" y="235.49" width="6" height="6" fill="#007765"/>
+<rect x="178" y="241.55" width="6" height="6" fill="#007765"/>
+<rect x="193" y="243.23" width="6" height="6" fill="#007765"/>
+<rect x="208" y="235.01" width="6" height="6" fill="#007765"/>
+<rect x="223" y="231.31" width="6" height="6" fill="#007765"/>
+<rect x="238" y="244.00" width="6" height="6" fill="#007765"/>
+<rect x="253" y="236.84" width="6" height="6" fill="#007765"/>
+<rect x="268" y="251.83" width="6" height="6" fill="#007765"/>
+<rect x="283" y="235.99" width="6" height="6" fill="#007765"/>
+<rect x="298" y="244.01" width="6" height="6" fill="#007765"/>
+<rect x="313" y="243.15" width="6" height="6" fill="#007765"/>
+<rect x="328" y="243.30" width="6" height="6" fill="#007765"/>
+<rect x="343" y="239.29" width="6" height="6" fill="#007765"/>
+<rect x="358" y="244.70" width="6" height="6" fill="#007765"/>
+<rect x="373" y="246.51" width="6" height="6" fill="#007765"/>
+<rect x="388" y="240.48" width="6" height="6" fill="#007765"/>
+<rect x="403" y="245.86" width="6" height="6" fill="#007765"/>
+<rect x="418" y="234.31" width="6" height="6" fill="#007765"/>
+<rect x="433" y="233.76" width="6" height="6" fill="#007765"/>
+<rect x="448" y="236.11" width="6" height="6" fill="#007765"/>
+<rect x="463" y="233.23" width="6" height="6" fill="#007765"/>
+<rect x="478" y="234.70" width="6" height="6" fill="#007765"/>
+<rect x="493" y="238.91" width="6" height="6" fill="#007765"/>
+<rect x="508" y="252.27" width="6" height="6" fill="#007765"/>
+<rect x="523" y="246.03" width="6" height="6" fill="#007765"/>
+<rect x="538" y="245.64" width="6" height="6" fill="#007765"/>
+<rect x="553" y="237.51" width="6" height="6" fill="#007765"/>
+<rect x="568" y="248.05" width="6" height="6" fill="#007765"/>
+<rect x="583" y="239.57" width="6" height="6" fill="#007765"/>
+<rect x="598" y="236.16" width="6" height="6" fill="#007765"/>
+<rect x="613" y="233.87" width="6" height="6" fill="#007765"/>
+<rect x="628" y="235.73" width="6" height="6" fill="#007765"/>
+<rect x="643" y="241.24" width="6" height="6" fill="#007765"/>
+<rect x="658" y="246.61" width="6" height="6" fill="#007765"/>
+<rect x="722" y="209.00" width="14" height="14" fill="#007765"/>
+<text x="749" y="222" font-size="19" font-weight="700" text-anchor="start">ARM64</text>
+<text x="884" y="222" font-size="20" font-weight="400" text-anchor="start">3.988</text>
+<text x="1000" y="222" font-size="20" font-weight="400" text-anchor="start">4.074</text>
+<text x="720" y="282" font-size="17" font-weight="400" text-anchor="start">40 runs per target, 2 warmups excluded</text>
+<text x="720" y="311" font-size="17" font-weight="400" text-anchor="start">Target sizes differ. Reports use tmpfs.</text>
+</g>
+</svg>

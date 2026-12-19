@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="384" height="384" viewBox="-148 -148 296 296" role="img">
+  <title>BinaryGuard</title>
+  <rect x="-148" y="-148" width="296" height="296" rx="64" fill="#141c40"/>
+  <g stroke-linecap="round" stroke-linejoin="round">
+    <path d="M-79-68V83Q-79 96-66 96H67Q80 96 80 83V-50L34-96H-66Q-79-96-79-83Z" fill="#22295c" stroke="#bfcaff" stroke-width="6"/>
+    <path d="M34-94v34q0 10 10 10h34" fill="#4d55a7" stroke="#bfcaff" stroke-width="5"/>
+    <path d="M-50-62h24m14 0h14M-50-37h9m13 0h34" stroke="#7b95fe" stroke-width="8"/>
+    <path d="M-50 36h18m14 0h6m-38 24h32" stroke="#9eb5ff" stroke-width="8"/>
+    <path d="M-110-57v-25h16M-110 56v25h16M110-57v-25H94" fill="none" stroke="#96a7ff" stroke-width="5"/>
+    <rect x="-110" y="-17" width="220" height="24" rx="6" fill="#ffd280" opacity=".12"/>
+    <path d="M-110-5h220" stroke="#ffd280" stroke-width="5"/>
+    <path d="M58 12q22 14 51 16v29q0 36-51 55Q7 93 7 57V28q29-2 51-16Z" fill="#ffd280" stroke="#151d40" stroke-width="7"/>
+    <path d="m35 57 16 15 29-31" fill="none" stroke="#18234b" stroke-width="10"/>
+  </g>
+</svg>

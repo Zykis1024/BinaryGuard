@@ -57,6 +57,9 @@ jobs:
           dpkg-query -W cmake ninja-build g++ llvm-18-dev libssl-dev nlohmann-json3-dev
       - name: Build and test
         run: ./tools/check.sh "${{ matrix.preset }}"
+      - name: Run the documented ELF demo and check both READMEs
+        if: matrix.preset == 'debug'
+        run: python3 -I tests/documentation.py --demo
       - name: Verify installed CLI
         if: matrix.preset == 'release'
         run: |

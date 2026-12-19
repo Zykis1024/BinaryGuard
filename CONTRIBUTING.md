@@ -11,6 +11,7 @@ git diff --cached --check
 python3 -I tools/repository_check.py
 ./tools/check.sh debug
 python3 -I tests/joint_record.py
+python3 -I tests/documentation.py
 ```
 
 策略变更须验证通过、拒绝和错误退出路径。报告字段变更需核对 v1 Schema、消费端兼容性与两种架构的样例。历史联合收据保留原样。

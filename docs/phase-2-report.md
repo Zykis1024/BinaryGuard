@@ -44,7 +44,7 @@ BinaryGuard 0.3.0 已对 ModelShield 0.0.9 两套历史候选执行只读策略�
 - 角色实验最初只给发布端加入数学库链接选项，链接器移除了未用的依赖，readelf 证实文件中没有 libm。最终用同一个实际引用数学库的样例填充两个角色，先断言 SHA-256 相同且依赖存在，再验证仅发布端被拒绝。另收紧推理端策略，确认附加白名单来自策略文件。
 - macOS ARM64 的 Debug、Release、ASan/UBSan 各通过 13 项 CTest，Linux ARM64 各通过 17 项。Linux 独有测试需要 GNU 工具和本机编译器。GitHub Actions 的 AMD64 Release 任务另用安装后的 CLI 复跑双架构矩阵并与归档比较。
 
-按 [README](../README.md#用自己的样例复跑双架构对照)准备本地开发镜像与交叉编译镜像。执行 `./tools/policy-matrix.sh` 即可在断网容器中复验，不依赖 ModelShield 仓库。
+按 [命令参考](commands.zh-CN.md#用自己的样例复跑双架构对照)准备本地开发镜像与交叉编译镜像。执行 `./tools/policy-matrix.sh` 即可在断网容器中复验，不依赖 ModelShield 仓库。
 
 ## 下一阶段 · Phase 3 v1 审计报告与进程契约
 

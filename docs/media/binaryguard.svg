@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="304" viewBox="0 0 1280 304" role="img" aria-labelledby="title desc">
+  <title id="title">BinaryGuard</title>
+  <desc id="desc">A scanner reads a file before release. C++20, LLVM 18, Linux ELF64.</desc>
+  <defs>
+    <linearGradient id="sky" x2="1" y2=".25"><stop stop-color="#0c172d"/><stop offset=".65" stop-color="#1a2450"/><stop offset="1" stop-color="#30306b"/></linearGradient>
+    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M16 13v6m-3-3h6" stroke="#8490e8" stroke-width="1.6"/>
+    </pattern>
+  </defs>
+  <rect width="1280" height="304" fill="url(#sky)" rx="22"/>
+  <rect x="652" width="620" height="304" fill="url(#grid)" opacity=".36"/>
+  <g font-family="Arial, Helvetica, sans-serif">
+    <text x="60" y="112" font-size="83" font-weight="700" letter-spacing="-3" fill="#f9fbff">Binary<tspan fill="#ffcf77">Guard</tspan></text>
+    <text x="64" y="167" font-size="31" fill="#dce5ff">Static ELF audits for Linux releases</text>
+    <g transform="translate(64 206)" fill="#222e59" stroke="#6372ae" stroke-width="1.5">
+      <rect width="120" height="45" rx="9"/><rect x="134" width="141" height="45" rx="9"/>
+      <rect x="289" width="120" height="45" rx="9"/><rect x="423" width="160" height="45" rx="9"/>
+    </g>
+    <g fill="#dfe7ff" text-anchor="middle" font-size="21" font-weight="700">
+      <text x="124" y="236">C++20</text><text x="269" y="236">LLVM 18</text>
+      <text x="413" y="236">ELF64</text><text x="567" y="236">Apache-2.0</text>
+    </g>
+  </g>
+  <g transform="translate(1008 147)">
+    <g fill="none" stroke="#899fff" stroke-width="2.5" opacity=".7">
+      <path d="M-285-54h68l48 48h63m-138 74h46l37-37h39M100-31h61l48-48h40m-139 99h70l40 40h30"/>
+      <circle cx="-289" cy="-54" r="5"/><circle cx="-249" cy="68" r="5"/><circle cx="253" cy="-79" r="5"/>
+    </g>
+  <g stroke-linecap="round" stroke-linejoin="round">
+    <path d="M-79-68V83Q-79 96-66 96H67Q80 96 80 83V-50L34-96H-66Q-79-96-79-83Z" fill="#22295c" stroke="#bfcaff" stroke-width="6"/>
+    <path d="M34-94v34q0 10 10 10h34" fill="#4d55a7" stroke="#bfcaff" stroke-width="5"/>
+    <path d="M-50-62h24m14 0h14M-50-37h9m13 0h34" stroke="#7b95fe" stroke-width="8"/>
+    <path d="M-50 36h18m14 0h6m-38 24h32" stroke="#9eb5ff" stroke-width="8"/>
+    <path d="M-110-57v-25h16M-110 56v25h16M110-57v-25H94" fill="none" stroke="#96a7ff" stroke-width="5"/>
+    <rect x="-110" y="-17" width="220" height="24" rx="6" fill="#ffd280" opacity=".12"/>
+    <path d="M-110-5h220" stroke="#ffd280" stroke-width="5"/>
+    <path d="M58 12q22 14 51 16v29q0 36-51 55Q7 93 7 57V28q29-2 51-16Z" fill="#ffd280" stroke="#151d40" stroke-width="7"/>
+    <path d="m35 57 16 15 29-31" fill="none" stroke="#18234b" stroke-width="10"/>
+  </g>
+  </g>
+</svg>

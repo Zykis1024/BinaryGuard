@@ -37,7 +37,7 @@ python3 -I tests/evidence.py build/new-samples.json
 
 ## 版本交付与核验
 
-按 [README](../README.md) 准备工具链。先用 `./tools/check.sh` 和 `./tools/linux.sh` 跑三种构建，再执行 `./tools/candidate.sh`。本地脚本从 git archive 构建。CI 在 Ubuntu 24.04 的 AMD64 runner 上构建。两条流程共用同一套[打包](../tools/package.py)和[复验](../tools/runtime.py)逻辑。
+按 [命令参考](commands.zh-CN.md) 准备工具链。先用 `./tools/check.sh` 和 `./tools/linux.sh` 跑三种构建，再执行 `./tools/candidate.sh`。本地脚本从 git archive 构建。CI 在 Ubuntu 24.04 的 AMD64 runner 上构建。两条流程共用同一套[打包](../tools/package.py)和[复验](../tools/runtime.py)逻辑。
 
 1. 检查最终工具的 PIE、完整 RELRO、不可执行栈及搜索路径。采集 GNU Build ID、动态依赖、构建包版本、源提交及策略和 schema 摘要。只对本仓受信任工具运行 ldd。
 2. 在 strip 前后审计同一对 AMD64、ARM64 样例清单。归档内包含 CLI、策略、报告格式、构建记录、安装说明、依赖声明与逐文件 SHA-256。归档固定顺序、属主、权限与时间，同一份暂存内容连续归档两次并逐字节核对。这不能保证不同工具链重新编译后字节相同。

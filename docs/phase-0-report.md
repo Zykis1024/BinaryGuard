@@ -22,7 +22,7 @@
 | OpenSSL Crypto | 4.1.1 | 3.0.13 | EVP 单次摘要 |
 | nlohmann-json | 3.12.0 | 3.11.3 | 版本信息序列化与解析 |
 
-安装步骤见 [README](../README.md)。LLVM 主版本限定为 18，容器基础镜像按摘要固定。Homebrew 与 APT 包来自各自仓库，表格记录本轮实测版本。重建时补丁版本可能变化，尚未做字节级可复现构建验收。
+安装步骤见 [命令参考](commands.zh-CN.md)。LLVM 主版本限定为 18，容器基础镜像按摘要固定。Homebrew 与 APT 包来自各自仓库，表格记录本轮实测版本。重建时补丁版本可能变化，尚未做字节级可复现构建验收。
 
 Ubuntu 包版权文件记录的主要库许可为 LLVM 的 Apache-2.0 WITH LLVM-exception、OpenSSL 的 Apache-2.0、nlohmann-json 的 Expat/MIT。当前未分发工具二进制。交付发行包前还需核对实际静态链接内容、传递依赖及随包许可文件。
 
