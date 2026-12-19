@@ -1,0 +1,206 @@
+{
+  "policy_sha256": "2552f0389627e406b818d3678f148207ea9e3a32baf2208bb51f193b7b073cf0",
+  "rejected_rules": {
+    "amd64": {
+      "baseline": {
+        "inference": {},
+        "publisher": {}
+      },
+      "combined": {
+        "inference": {
+          "elf.dependencies": "unlisted_dependency",
+          "elf.full_relro": "lazy_binding",
+          "elf.no_search_path": "runpath",
+          "elf.nx_stack": "executable_stack",
+          "elf.pie": "not_dyn"
+        },
+        "publisher": {
+          "elf.dependencies": "unlisted_dependency",
+          "elf.full_relro": "lazy_binding",
+          "elf.no_search_path": "runpath",
+          "elf.nx_stack": "executable_stack",
+          "elf.pie": "not_dyn"
+        }
+      },
+      "empty_runpath": {
+        "inference": {
+          "elf.no_search_path": "runpath"
+        },
+        "publisher": {
+          "elf.no_search_path": "runpath"
+        }
+      },
+      "extra_library": {
+        "inference": {
+          "elf.dependencies": "unlisted_dependency"
+        },
+        "publisher": {
+          "elf.dependencies": "unlisted_dependency"
+        }
+      },
+      "interpreter": {
+        "inference": {
+          "elf.dependencies": "wrong_interpreter"
+        },
+        "publisher": {
+          "elf.dependencies": "wrong_interpreter"
+        }
+      },
+      "no_relro": {
+        "inference": {
+          "elf.full_relro": "missing_relro"
+        },
+        "publisher": {
+          "elf.full_relro": "missing_relro"
+        }
+      },
+      "non_pie": {
+        "inference": {
+          "elf.pie": "not_dyn"
+        },
+        "publisher": {
+          "elf.pie": "not_dyn"
+        }
+      },
+      "partial_relro": {
+        "inference": {
+          "elf.full_relro": "lazy_binding"
+        },
+        "publisher": {
+          "elf.full_relro": "lazy_binding"
+        }
+      },
+      "role": {
+        "inference": {},
+        "publisher": {
+          "elf.dependencies": "unlisted_dependency"
+        }
+      },
+      "rpath": {
+        "inference": {
+          "elf.no_search_path": "rpath"
+        },
+        "publisher": {
+          "elf.no_search_path": "rpath"
+        }
+      },
+      "runpath": {
+        "inference": {
+          "elf.no_search_path": "runpath"
+        },
+        "publisher": {
+          "elf.no_search_path": "runpath"
+        }
+      },
+      "stack": {
+        "inference": {
+          "elf.nx_stack": "executable_stack"
+        },
+        "publisher": {
+          "elf.nx_stack": "executable_stack"
+        }
+      }
+    },
+    "arm64": {
+      "baseline": {
+        "inference": {},
+        "publisher": {}
+      },
+      "combined": {
+        "inference": {
+          "elf.dependencies": "unlisted_dependency",
+          "elf.full_relro": "lazy_binding",
+          "elf.no_search_path": "runpath",
+          "elf.nx_stack": "executable_stack",
+          "elf.pie": "not_dyn"
+        },
+        "publisher": {
+          "elf.dependencies": "unlisted_dependency",
+          "elf.full_relro": "lazy_binding",
+          "elf.no_search_path": "runpath",
+          "elf.nx_stack": "executable_stack",
+          "elf.pie": "not_dyn"
+        }
+      },
+      "empty_runpath": {
+        "inference": {
+          "elf.no_search_path": "runpath"
+        },
+        "publisher": {
+          "elf.no_search_path": "runpath"
+        }
+      },
+      "extra_library": {
+        "inference": {
+          "elf.dependencies": "unlisted_dependency"
+        },
+        "publisher": {
+          "elf.dependencies": "unlisted_dependency"
+        }
+      },
+      "interpreter": {
+        "inference": {
+          "elf.dependencies": "wrong_interpreter"
+        },
+        "publisher": {
+          "elf.dependencies": "wrong_interpreter"
+        }
+      },
+      "no_relro": {
+        "inference": {
+          "elf.full_relro": "missing_relro"
+        },
+        "publisher": {
+          "elf.full_relro": "missing_relro"
+        }
+      },
+      "non_pie": {
+        "inference": {
+          "elf.pie": "not_dyn"
+        },
+        "publisher": {
+          "elf.pie": "not_dyn"
+        }
+      },
+      "partial_relro": {
+        "inference": {
+          "elf.full_relro": "lazy_binding"
+        },
+        "publisher": {
+          "elf.full_relro": "lazy_binding"
+        }
+      },
+      "role": {
+        "inference": {},
+        "publisher": {
+          "elf.dependencies": "unlisted_dependency"
+        }
+      },
+      "rpath": {
+        "inference": {
+          "elf.no_search_path": "rpath"
+        },
+        "publisher": {
+          "elf.no_search_path": "rpath"
+        }
+      },
+      "runpath": {
+        "inference": {
+          "elf.no_search_path": "runpath"
+        },
+        "publisher": {
+          "elf.no_search_path": "runpath"
+        }
+      },
+      "stack": {
+        "inference": {
+          "elf.nx_stack": "executable_stack"
+        },
+        "publisher": {
+          "elf.nx_stack": "executable_stack"
+        }
+      }
+    }
+  },
+  "rules_per_program": 5
+}

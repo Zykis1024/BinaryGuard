@@ -196,9 +196,12 @@ def malformed(cli, directory):
         (strings + 8, "Q", 2**64-1, "elf_mapping"),
         (build_desc - 8, "I", 0, "elf_build_id"),
         (needed + 8, "Q", 2**64-1, "elf_dependency_offset"),
+        (needed, "Q", 0x6ffffffb, "duplicate_dynamic_tag"),  # second DT_FLAGS_1
+        (needed, "QQ", (29, 2**64-1), "elf_path_offset"),  # invalid DT_RUNPATH
     ):
         bad = bytearray(raw)
-        struct.pack_into("<" + fmt, bad, offset, value)
+        values = value if isinstance(value, tuple) else (value,)
+        struct.pack_into("<" + fmt, bad, offset, *values)
         sample.write_bytes(bad)
         run(cli, "inspect", sample, code=2, reason=reason)
     sample.write_bytes(raw[:-1])

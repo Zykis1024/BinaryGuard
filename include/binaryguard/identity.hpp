@@ -18,9 +18,15 @@ struct Segment {
     std::uint64_t offset, address, file_size, memory_size, alignment;
 };
 
+struct DynamicFacts {
+    std::uint64_t flags{}, flags1{};
+    bool bind_now{}, rpath{}, runpath{};
+};
+
 struct Identity {
     std::string architecture, type, interpreter, build_id, sha256;
     std::uint64_t bytes{}, entry{};
+    DynamicFacts dynamic;
     std::vector<Segment> segments;
     std::vector<std::string> needed;
 };

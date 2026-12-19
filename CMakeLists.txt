@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.24)
-project(BinaryGuard VERSION 0.2.0 LANGUAGES C CXX)
+project(BinaryGuard VERSION 0.3.0 LANGUAGES C CXX)
 
 include(CTest)
 include(GNUInstallDirs)
@@ -37,7 +37,7 @@ if(BINARYGUARD_SANITIZE)
 endif()
 
 configure_file(cmake/version.hpp.in generated/binaryguard/version.hpp @ONLY)
-add_library(binaryguard_core STATIC src/core.cpp src/elf.cpp src/identity.cpp src/snapshot.cpp)
+add_library(binaryguard_core STATIC src/core.cpp src/elf.cpp src/identity.cpp src/snapshot.cpp src/policy.cpp)
 add_library(BinaryGuard::core ALIAS binaryguard_core)
 target_compile_features(binaryguard_core PUBLIC cxx_std_20)
 target_include_directories(binaryguard_core PUBLIC include "${CMAKE_CURRENT_BINARY_DIR}/generated")
@@ -51,9 +51,18 @@ install(TARGETS binaryguard RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
 
 if(BUILD_TESTING)
   find_package(Python3 3.9 REQUIRED COMPONENTS Interpreter)
+  add_executable(policy_tests tests/policy.cpp)
+  target_include_directories(policy_tests SYSTEM PRIVATE ${LLVM_INCLUDE_DIRS})
+  target_link_libraries(policy_tests PRIVATE BinaryGuard::core bg_options)
+  add_test(NAME policy.rules COMMAND policy_tests "${CMAKE_CURRENT_SOURCE_DIR}/policies/modelshield-v1.json")
+  add_test(NAME policy.invalid COMMAND "${Python3_EXECUTABLE}" -I
+    "${CMAKE_CURRENT_SOURCE_DIR}/tests/policy_matrix.py" "$<TARGET_FILE:binaryguard>" invalid)
   set(identity_cases files)
   if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
     list(APPEND identity_cases compare manifest malformed)
+    add_test(NAME policy.linked COMMAND "${Python3_EXECUTABLE}" -I
+      "${CMAKE_CURRENT_SOURCE_DIR}/tests/policy_matrix.py" "$<TARGET_FILE:binaryguard>" native)
+    set_tests_properties(policy.linked PROPERTIES TIMEOUT 120)
   endif()
   foreach(case IN LISTS identity_cases)
     add_test(NAME identity.${case} COMMAND "${Python3_EXECUTABLE}" -I

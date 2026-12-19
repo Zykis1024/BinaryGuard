@@ -2,7 +2,7 @@
 
 BinaryGuard 的目标是在发布前回答两个问题。送审的 Linux 可执行文件与交付清单一致吗？最终程序满足团队约定的构建策略吗？
 
-**当前进度**　Phase 1，版本 `0.2.0`。支持检查 Linux AMD64 和 ARM64 的动态 ELF64 可执行文件，并按 ModelShield v1 清单核对发布与推理两个程序。只读文件，不运行待检程序。`audit` 仍返回 2，身份核对通过不能作为正式审计结果。
+**当前进度**　Phase 2，版本 `0.3.0`。新增 `check`，先核实发布端和推理端的 ELF 身份，再检查五项构建策略。支持 Linux AMD64 和 ARM64，只读文件，不运行待检程序。正式 `audit` 命令尚未启用。
 
 [设计与接口](docs/design.md) · [分阶段实施方案](ROADMAP.md)
 
@@ -13,9 +13,14 @@ BinaryGuard 的目标是在发布前回答两个问题。送审的 Linux 可执�
 ```sh
 ./build/release/binaryguard inspect dist/bin/modelshield-server
 ./build/release/binaryguard verify --manifest dist/artifacts.json
+./build/release/binaryguard check --manifest dist/artifacts.json --policy policies/modelshield-v1.json
 ```
 
 `inspect` 输出 JSON，包含程序头、解释器、GNU Build ID、动态依赖、文件字节数和 SHA-256。`verify` 以清单所在目录为根，核对两个目标。成功退出 0，失败退出 2 并在 stderr 输出原因。请使用无符号链接、无 `..` 的路径。支持范围、样例生成和结果解读见 [Phase 1 报告](docs/phase-1-report.md)。
+
+`check` 为每个程序检查 PIE、完整 RELRO、不可执行栈、动态库搜索路径和依赖白名单。全部通过返回 0，策略拒绝返回 1，两种情况都在 stdout 输出十项判定与原因。身份不符、策略无效或检查失败返回 2，错误写入 stderr。检查结果仅对本次制品和策略有效，不能用作正式发布授权。
+
+[Phase 2 验收与复现](docs/phase-2-report.md) · [策略文件](policies/modelshield-v1.json) · [C++ 接口](include/binaryguard/policy.hpp) · [双架构结果](experiments/phase-2/matrix.json)
 
 ## 运行工程
 
@@ -64,6 +69,13 @@ python3 -I tests/identity.py build/release/binaryguard replay --dest build/linux
 ```
 
 最后一条使用宿主机的 Release CLI 复验容器生成的样例。可直接查看[已保存的结构化观测](experiments/phase-1/observations.json)。
+
+复用上面的交叉编译镜像可以独立运行策略实验。下列脚本临时编译自有样例，核对规则结论与退出码，结果中只列出各样例被拒绝的规则及原因。空对象表示五项均通过。
+
+```sh
+./tools/policy-matrix.sh >build/policy-matrix.json
+cmp build/policy-matrix.json experiments/phase-2/matrix.json
+```
 
 ## 三个仓库如何配合
 

@@ -1,5 +1,6 @@
 #include "binaryguard/core.hpp"
 #include "binaryguard/identity.hpp"
+#include "binaryguard/policy.hpp"
 #include "binaryguard/version.hpp"
 
 #include <exception>
@@ -8,7 +9,8 @@
 
 int main(int argc, char** argv) {
     constexpr std::string_view usage =
-        "Usage: binaryguard version [--json] | inspect FILE | verify --manifest PATH | --help\n";
+        "Usage: binaryguard version [--json] | inspect FILE | verify --manifest PATH | check "
+        "--manifest PATH --policy FILE | --help\n";
     const std::string_view command = argc > 1 ? argv[1] : "";
     try {
         if (argc == 2 && command == "--help") {
@@ -21,6 +23,13 @@ int main(int argc, char** argv) {
             std::cout << binaryguard::inspect_file(argv[2]) << '\n';
         } else if (argc == 4 && command == "verify" && std::string_view(argv[2]) == "--manifest") {
             std::cout << binaryguard::verify_manifest(argv[3]) << '\n';
+        } else if (argc == 6 && command == "check" && std::string_view(argv[2]) == "--manifest" &&
+                   std::string_view(argv[4]) == "--policy") {
+            const auto result = binaryguard::check_manifest(argv[3], argv[5]);
+            std::cout << result.json << '\n';
+            if (!std::cout.flush())
+                return 2;
+            return result.passed ? 0 : 1;
         } else {
             std::cerr << usage;
             return 2;

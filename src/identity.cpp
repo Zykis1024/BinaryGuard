@@ -1,4 +1,5 @@
 #include "binaryguard/identity.hpp"
+#include "inputs.hpp"
 #include "snapshot.hpp"
 
 #include <nlohmann/json.hpp>
@@ -17,24 +18,6 @@ using detail::Directory;
 void check(bool ok, const char* reason) {
     if (!ok)
         throw InputError(reason);
-}
-
-Json parse(Bytes bytes) {
-    // The default JSON DOM would silently retain the last occurrence of a key.
-    std::vector<std::set<std::string>> objects;
-    const auto callback = [&](int depth, Json::parse_event_t event, Json& value) {
-        using Event = Json::parse_event_t;
-        check(depth <= 24, "json_depth");
-        if (event == Event::object_start)
-            objects.emplace_back();
-        if (event == Event::key)
-            check(objects.back().insert(value.get<std::string>()).second, "duplicate_key");
-        if (event == Event::object_end)
-            objects.pop_back();
-        return true;
-    };
-    const auto* start = reinterpret_cast<const char*>(bytes.data());
-    return Json::parse(start, start + bytes.size(), callback);
 }
 
 bool hex40(const std::string& value) {
@@ -103,11 +86,11 @@ void validate_rows(const Json& data) {
     }
 }
 
-Json verify_one(const Directory& dir, const Json& row) {
+detail::Program verify_one(const Directory& dir, const Json& row) {
     const auto path = row.at("path").get<std::string>();
     const auto bytes = dir.read(path, detail::max_program);
     check(bytes.size() == row.at("bytes"), "size_mismatch");
-    const auto value = identify(bytes);
+    auto value = identify(bytes);
     check(row.at("architecture") == value.architecture, "architecture_mismatch");
     check(row.at("sha256") == value.sha256, "digest_mismatch");
     check(row.at("build_id") == value.build_id, "build_id_mismatch");
@@ -117,12 +100,29 @@ Json verify_one(const Directory& dir, const Json& row) {
     std::sort(actual.begin(), actual.end());
     check(expected == actual && std::adjacent_find(actual.begin(), actual.end()) == actual.end(),
           "dependencies_mismatch");
-    Json result = facts(value);
-    result["path"] = path;
-    result["role"] = row.at("role");
-    return result;
+    return {path, row.at("role").get<std::string>(), std::move(value)};
 }
 } // namespace
+
+Json detail::parse_json(Bytes bytes) {
+    check(!bytes.empty() && std::find(bytes.begin(), bytes.end(), std::byte{}) == bytes.end(),
+          "invalid_json");
+    // The default JSON DOM would silently retain the last occurrence of a key.
+    std::vector<std::set<std::string>> objects;
+    const auto callback = [&](int depth, Json::parse_event_t event, Json& value) {
+        using Event = Json::parse_event_t;
+        check(depth <= 24, "json_depth");
+        if (event == Event::object_start)
+            objects.emplace_back();
+        if (event == Event::key)
+            check(objects.back().insert(value.get<std::string>()).second, "duplicate_key");
+        if (event == Event::object_end)
+            objects.pop_back();
+        return true;
+    };
+    const auto* start = reinterpret_cast<const char*>(bytes.data());
+    return Json::parse(start, start + bytes.size(), callback);
+}
 
 std::string inspect_file(const std::string& path) {
     const std::filesystem::path file(path);
@@ -130,24 +130,39 @@ std::string inspect_file(const std::string& path) {
     return facts(identify(dir.read(file.filename().string(), detail::max_program))).dump();
 }
 
-std::string verify_manifest(const std::string& path) {
+detail::Manifest detail::load_verified(const std::string& path) {
     const std::filesystem::path file(path);
     const Directory dir(file.parent_path().string());
     const auto bytes = dir.read(file.filename().string(), detail::max_manifest);
     try {
-        const auto data = parse(bytes);
+        const auto data = parse_json(bytes);
         validate_rows(data);
-        Json results = Json::array();
+        Manifest result{sha256(bytes),
+                        data.at("revision").get<std::string>(),
+                        data.at("version").get<std::string>(),
+                        {}};
         for (const auto& row : data.at("artifacts"))
-            results.push_back(verify_one(dir, row));
-        return Json{{"identity_match", true},
-                    {"manifest_sha256", sha256(bytes)},
-                    {"revision", data.at("revision")},
-                    {"version", data.at("version")},
-                    {"artifacts", std::move(results)}}
-            .dump();
+            result.programs.push_back(verify_one(dir, row));
+        return result;
     } catch (const Json::exception&) {
         throw InputError("invalid_manifest");
     }
+}
+
+std::string verify_manifest(const std::string& path) {
+    const auto manifest = detail::load_verified(path);
+    Json results = Json::array();
+    for (const auto& program : manifest.programs) {
+        auto row = facts(program.identity);
+        row["path"] = program.path;
+        row["role"] = program.role;
+        results.push_back(std::move(row));
+    }
+    return Json{{"identity_match", true},
+                {"manifest_sha256", manifest.sha256},
+                {"revision", manifest.revision},
+                {"version", manifest.version},
+                {"artifacts", std::move(results)}}
+        .dump();
 }
 } // namespace binaryguard

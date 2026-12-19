@@ -79,7 +79,11 @@ View map_strings(View data, const Identity& result, std::uint64_t address, std::
 
 void read_dynamic(View data, View dynamic, Identity& result) {
     require(!dynamic.empty() && dynamic.size() % 16 == 0 && dynamic.size() <= 65536, "elf_dynamic");
-    std::optional<std::uint64_t> strings, size;
+    std::optional<std::uint64_t> strings, size, flags, flags1, rpath, runpath;
+    auto once = [](std::optional<std::uint64_t>& field, std::uint64_t value) {
+        require(!field, "duplicate_dynamic_tag");
+        field = value;
+    };
     std::vector<std::uint64_t> offsets;
     bool terminated = false;
     for (std::size_t pos = 0; pos < dynamic.size(); pos += 16) {
@@ -90,11 +94,20 @@ void read_dynamic(View data, View dynamic, Identity& result) {
             break;
         }
         if (tag == elf::DT_STRTAB) {
-            require(!strings, "elf_dynamic");
-            strings = value;
+            once(strings, value);
         } else if (tag == elf::DT_STRSZ) {
-            require(!size, "elf_dynamic");
-            size = value;
+            once(size, value);
+        } else if (tag == elf::DT_FLAGS) {
+            once(flags, value);
+        } else if (tag == elf::DT_FLAGS_1) {
+            once(flags1, value);
+        } else if (tag == elf::DT_BIND_NOW) {
+            require(!result.dynamic.bind_now, "duplicate_dynamic_tag");
+            result.dynamic.bind_now = true;
+        } else if (tag == elf::DT_RPATH) {
+            once(rpath, value);
+        } else if (tag == elf::DT_RUNPATH) {
+            once(runpath, value);
         } else if (tag == elf::DT_NEEDED) {
             require(offsets.size() < 256, "elf_dependencies");
             offsets.push_back(value);
@@ -102,6 +115,14 @@ void read_dynamic(View data, View dynamic, Identity& result) {
     }
     require(terminated && strings && size && *size != 0, "elf_dynamic");
     const View table = map_strings(data, result, *strings, *size);
+    // The presence of a path tag matters even if it names the empty string.
+    // map_strings already requires a NUL-terminated table.
+    require((!rpath || *rpath < table.size()) && (!runpath || *runpath < table.size()),
+            "elf_path_offset");
+    result.dynamic.flags = flags.value_or(0);
+    result.dynamic.flags1 = flags1.value_or(0);
+    result.dynamic.rpath = rpath.has_value();
+    result.dynamic.runpath = runpath.has_value();
     for (auto offset : offsets) {
         require(offset < table.size(), "elf_dependency_offset");
         const auto tail = table.substr(offset, 4097);
