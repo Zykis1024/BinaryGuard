@@ -67,6 +67,8 @@ if(BUILD_TESTING)
       "${CMAKE_CURRENT_SOURCE_DIR}/tests/audit_contract.py" "$<TARGET_FILE:binaryguard>" "${case}")
     set_tests_properties(audit.${case} PROPERTIES TIMEOUT 30)
   endforeach()
+  add_test(NAME joint.evidence COMMAND "${Python3_EXECUTABLE}" -I
+    "${CMAKE_CURRENT_SOURCE_DIR}/tests/joint_record.py")
   add_test(NAME benchmark.evidence COMMAND "${Python3_EXECUTABLE}" -I
     "${CMAKE_CURRENT_SOURCE_DIR}/tests/evidence.py")
   add_executable(audit_cycles tests/audit_cycles.cpp)

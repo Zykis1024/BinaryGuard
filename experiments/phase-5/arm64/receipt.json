@@ -1,0 +1,84 @@
+{
+  "schema": 1,
+  "mode": "audit",
+  "binaryguard": "pass",
+  "audited_release": true,
+  "revision": "277a0132b3cfb487336fd7302d820a7e9f14acbd",
+  "architecture": "arm64",
+  "version": "0.0.9",
+  "config_digest": "sha256:49fc718ddafa909a5b7de5d3e4198665e377f84dddb6685b8704ccd30fd883da",
+  "model_sha256": "74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db",
+  "manifest_sha256": "ceeaa993250e1c10b477159c260aedd21fda66b1a1bef7f302600b151ba09641",
+  "checksums_sha256": "a49758339fd3d173a4af359a02b9ad0e079a737c778d14c7dbbe8d28bb186adc",
+  "runtime_sha256": "ec420bd84e530eb8ae04ac899102d95f3fe1389cda7924b68ab6cf28e4b767c6",
+  "policy_sha256": "2552f0389627e406b818d3678f148207ea9e3a32baf2208bb51f193b7b073cf0",
+  "tool": {
+    "version": "0.5.0",
+    "sha256": "2afab95a7d935707fd6f9f642f203f7d038c9be6b09866424f684111ea40f296"
+  },
+  "report_sha256": "0c6d47bb61bb55465ec62d1979d8af2552ba7dba6bf5340e627a9adcb8350072",
+  "joint": {
+    "observations_sha256": "3dbdcf89cde8a10d9d6734a3d0c3d7ba3b26604afe89f283dbc491160752ac77",
+    "gateway_revision": "8202146522ba5badfcbaac6eb1e5da0dbccd9d51",
+    "http": "v1",
+    "gateway_image": "sha256:674f968b4a68869b9f01387c08d1c5a10e00d47d53dd4f6e4256188c1b2b53b5",
+    "modelshield_image": "sha256:e2fd9cf49e376b0e22d99a8a702e8e6f1fa450d365c7f1451eabbdc3977c0aa1",
+    "package_manifest_sha256": "650ac183c43525222818654cdffbe2705161c000ddd7b437fc5b3499e769d9fc",
+    "payload_sha256": "ce58a5ae9cb306b0eade64512641a213c4e68d39ad7fd57624be02ecc40c4569",
+    "pairs": 60,
+    "summary": {
+      "pairs": 60,
+      "direct_ms": {
+        "p50": 314.4461,
+        "p95": 331.3358,
+        "max": 343.2828
+      },
+      "gateway_ms": {
+        "p50": 324.098,
+        "p95": 344.3256,
+        "max": 377.1421
+      },
+      "paired_median_ms": 10.2574,
+      "paired_median_pct": 3.218,
+      "direct_first_delta_ms": 7.2787,
+      "gateway_first_delta_ms": 10.5334,
+      "paired_mad_ms": 6.333
+    }
+  },
+  "readelf": [
+    {
+      "path": "bin/modelshield-cli",
+      "build_id": "fcc75a7a4c61f4e91ed49842ea6e473b2316a9a6",
+      "sha256": "a4685e32b33511ea970302fb8dd7b7112809e98ab4e87c1966c7cd6604808f8e",
+      "needed": [
+        "libc.so.6",
+        "libcrypto.so.3",
+        "libgcc_s.so.1",
+        "libsodium.so.23",
+        "libstdc++.so.6"
+      ],
+      "interpreter": "/lib/ld-linux-aarch64.so.1"
+    },
+    {
+      "path": "bin/modelshield-server",
+      "build_id": "f6ab09d13ede6712ed1a175fb07f37d3afcebe4a",
+      "sha256": "0502372046a668939413007ad05d0818baf293d7ea9d1ce5cadb83b234c9fdb8",
+      "needed": [
+        "libc.so.6",
+        "libcrypto.so.3",
+        "libgcc_s.so.1",
+        "libm.so.6",
+        "libsodium.so.23",
+        "libstdc++.so.6"
+      ],
+      "interpreter": "/lib/ld-linux-aarch64.so.1"
+    }
+  ],
+  "invocation": {
+    "host_architecture": "arm64",
+    "run_id": "5e7b80f8128202fdf7f598536472a6f2",
+    "start": 1797675203,
+    "end": 1797675203,
+    "exit": 0
+  }
+}

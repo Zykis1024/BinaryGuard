@@ -2,7 +2,11 @@
 
 BinaryGuard 的目标是在发布前回答两个问题。送审的 Linux 可执行文件与交付清单一致吗？最终程序满足团队约定的构建策略吗？
 
-**当前进度**　Phase 4，版本 `0.5.0`。已加入异常回归、独立进程性能测量、Linux 候选包和干净环境验收。正式工具锁与三仓联合验收留在 Phase 5。
+**当前进度**　Phase 5 三仓联合验收。ModelShield 已锁定 BinaryGuard 0.5.0 的两种 Linux 主机版本。两套原始候选包均通过正式审计，ARM64 复用原镜像完成 60 对推理。网关固定提交的测试套件通过 1,506 项。
+
+[三仓报告与复现](docs/phase-5-report.md) · [ARM64 联合收据](experiments/phase-5/arm64/receipt.json) · [AMD64 静态收据](experiments/phase-5/amd64/receipt.json)
+
+用 `python3 -I tests/joint_record.py` 离线检查已归档的报告、文件身份与配对数据。新发布必须执行新审计。
 
 [Phase 4 验收报告](docs/phase-4-report.md) · [安装与校验](docs/installation.md) · [原始测量](experiments/phase-4/linux-arm64.json)
 
