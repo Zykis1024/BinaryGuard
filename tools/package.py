@@ -94,7 +94,7 @@ def build(out, revision, samples):
         name = f"binaryguard-{info['tool']['version']}-linux-{info['architecture']}"
         folder = prefix.rename(root / name)
         for source in ("policies/modelshield-v1.json", "contracts/v1/report.schema.json",
-                       "docs/installation.md"):
+                       "docs/installation.md", "LICENSE", "THIRD_PARTY.md"):
             shutil.copyfile(ROOT / source, folder / Path(source).name)
         notices = folder / "notices"
         notices.mkdir()

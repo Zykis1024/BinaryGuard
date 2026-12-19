@@ -2,6 +2,8 @@
 
 BinaryGuard 的目标是在发布前回答两个问题。送审的 Linux 可执行文件与交付清单一致吗？最终程序满足团队约定的构建策略吗？
 
+[Apache-2.0](LICENSE) · [第三方组件](THIRD_PARTY.md) · [贡献指南](CONTRIBUTING.md) · [安全反馈](SECURITY.md) · [公开前审查](docs/release/privacy.md)
+
 **当前进度**　Phase 5 三仓联合验收。ModelShield 已锁定 BinaryGuard 0.5.0 的两种 Linux 主机版本。两套原始候选包均通过正式审计，ARM64 复用原镜像完成 60 对推理。网关固定提交的测试套件通过 1,506 项。
 
 [三仓报告与复现](docs/phase-5-report.md) · [ARM64 联合收据](experiments/phase-5/arm64/receipt.json) · [AMD64 静态收据](experiments/phase-5/amd64/receipt.json)
