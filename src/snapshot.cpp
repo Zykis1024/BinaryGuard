@@ -1,0 +1,112 @@
+#include "snapshot.hpp"
+#include "binaryguard/identity.hpp"
+
+#include <cerrno>
+#include <fcntl.h>
+#include <sys/stat.h>
+#include <unistd.h>
+
+#include <utility>
+
+namespace binaryguard::detail {
+namespace {
+
+class Handle {
+  public:
+    explicit Handle(int fd) : fd_(fd) {
+        if (fd_ < 0)
+            throw InputError("open_failed");
+    }
+    Handle(const Handle&) = delete;
+    Handle& operator=(const Handle&) = delete;
+    ~Handle() {
+        if (fd_ >= 0)
+            ::close(fd_);
+    }
+    int get() const { return fd_; }
+    int release() { return std::exchange(fd_, -1); }
+    void descend(const std::string& part) {
+        Handle next(::openat(fd_, part.c_str(), O_RDONLY | O_DIRECTORY | O_NOFOLLOW | O_CLOEXEC));
+        std::swap(fd_, next.fd_);
+    }
+
+  private:
+    int fd_;
+};
+
+Handle open_directory(const std::string& path) {
+    if (path.find('\0') != std::string::npos)
+        throw InputError("invalid_path");
+    const bool absolute = path.starts_with('/');
+    Handle dir(::open(absolute ? "/" : ".", O_RDONLY | O_DIRECTORY | O_CLOEXEC));
+    std::size_t start = absolute ? 1 : 0;
+    while (start < path.size()) {
+        const auto end = path.find('/', start);
+        const auto part = path.substr(start, end - start);
+        if (part == ".." || part.empty())
+            throw InputError("invalid_path");
+        if (part != ".")
+            dir.descend(part);
+        if (end == std::string::npos)
+            break;
+        start = end + 1;
+    }
+    return Handle(dir.release());
+}
+
+struct stat metadata(int fd) {
+    struct stat info {};
+    if (::fstat(fd, &info) != 0 || !S_ISREG(info.st_mode))
+        throw InputError("not_regular");
+    return info;
+}
+
+bool unchanged(const struct stat& a, const struct stat& b) {
+    auto same = [](timespec x, timespec y) {
+        return x.tv_sec == y.tv_sec && x.tv_nsec == y.tv_nsec;
+    };
+#if defined(__APPLE__)
+    return a.st_size == b.st_size && same(a.st_mtimespec, b.st_mtimespec) &&
+           same(a.st_ctimespec, b.st_ctimespec);
+#else
+    return a.st_size == b.st_size && same(a.st_mtim, b.st_mtim) && same(a.st_ctim, b.st_ctim);
+#endif
+}
+} // namespace
+
+Directory::Directory(const std::string& path) : fd_(open_directory(path).release()) {
+}
+Directory::~Directory() {
+    ::close(fd_);
+}
+
+std::vector<std::byte> Directory::read(const std::string& relative, std::size_t limit) const {
+    // The v1 profile allows a leaf or a single bin/ child, never a caller-controlled tree.
+    const bool child = relative.starts_with("bin/");
+    const auto name = relative.substr(child ? 4 : 0);
+    if (name.empty() || name == "." || name == ".." || name.find('/') != std::string::npos ||
+        name.find('\0') != std::string::npos)
+        throw InputError("invalid_path");
+    Handle parent(::fcntl(fd_, F_DUPFD_CLOEXEC, 0));
+    if (child)
+        parent.descend("bin");
+    Handle file(
+        ::openat(parent.get(), name.c_str(), O_RDONLY | O_NONBLOCK | O_NOFOLLOW | O_CLOEXEC));
+    const auto before = metadata(file.get());
+    if (before.st_size <= 0 || static_cast<std::uint64_t>(before.st_size) > limit)
+        throw InputError("invalid_size");
+    std::vector<std::byte> bytes(static_cast<std::size_t>(before.st_size));
+    std::size_t offset = 0;
+    while (offset < bytes.size()) {
+        const auto count = ::read(file.get(), bytes.data() + offset, bytes.size() - offset);
+        if (count < 0 && errno == EINTR)
+            continue;
+        if (count <= 0)
+            throw InputError("short_read");
+        offset += static_cast<std::size_t>(count);
+    }
+    if (!unchanged(before, metadata(file.get())))
+        throw InputError("file_changed");
+    return bytes;
+}
+} // namespace binaryguard::detail

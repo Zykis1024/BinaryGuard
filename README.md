@@ -2,13 +2,24 @@
 
 BinaryGuard 的目标是在发布前回答两个问题。送审的 Linux 可执行文件与交付清单一致吗？最终程序满足团队约定的构建策略吗？
 
-**当前进度**　Phase 0 已建立 C++20 核心库、命令行、样例和构建测试。版本为 `0.1.0`。当前仅提供版本与帮助命令。`audit` 尚未实现，调用返回 2，机器可读版本信息中 `audit_available` 为 false。请勿将本版本填入 ModelShield 的正式工具锁。
+**当前进度**　Phase 1，版本 `0.2.0`。支持检查 Linux AMD64 和 ARM64 的动态 ELF64 可执行文件，并按 ModelShield v1 清单核对发布与推理两个程序。只读文件，不运行待检程序。`audit` 仍返回 2，身份核对通过不能作为正式审计结果。
 
 [设计与接口](docs/design.md) · [分阶段实施方案](ROADMAP.md)
 
+## 检查现有制品
+
+先按下方说明构建 Release。以下路径指向本地已准备好的交付目录。macOS 可直接读取 Linux 文件，命令不需要模型、密钥或运行中的服务器。
+
+```sh
+./build/release/binaryguard inspect dist/bin/modelshield-server
+./build/release/binaryguard verify --manifest dist/artifacts.json
+```
+
+`inspect` 输出 JSON，包含程序头、解释器、GNU Build ID、动态依赖、文件字节数和 SHA-256。`verify` 以清单所在目录为根，核对两个目标。成功退出 0，失败退出 2 并在 stderr 输出原因。请使用无符号链接、无 `..` 的路径。支持范围、样例生成和结果解读见 [Phase 1 报告](docs/phase-1-report.md)。
+
 ## 运行工程
 
-在仓库根目录执行。开发工具链使用 CMake 3.24 及以上、Ninja、支持 C++20 的编译器、LLVM 18、OpenSSL 3 及以上和 nlohmann-json 3.11 及以上。详见 [Phase 0 实测与依赖记录](docs/phase-0-report.md)。
+在仓库根目录执行。开发工具链使用 CMake 3.24 及以上、Ninja、支持 C++20 的编译器、LLVM 18、OpenSSL 3 及以上、nlohmann-json 3.11 及以上和 Python 3.9 及以上（测试）。详见 [Phase 0 实测与依赖记录](docs/phase-0-report.md)。
 
 **macOS 原生**　安装 Xcode Command Line Tools 和 Homebrew 后，补齐缺少的包。使用系统 Apple Clang 即可，无需切换全局编译器。
 
@@ -30,7 +41,7 @@ docker build -t binaryguard-dev:llvm18 - < Dockerfile
 
 ```sh
 sudo apt-get update
-sudo apt-get install -y binutils cmake g++ libssl-dev llvm-18-dev ninja-build nlohmann-json3-dev libzstd-dev zlib1g-dev
+sudo apt-get install -y binutils cmake g++ python3 libssl-dev llvm-18-dev ninja-build nlohmann-json3-dev libzstd-dev zlib1g-dev
 ./tools/check.sh
 ```
 
@@ -41,6 +52,18 @@ cmake --preset debug
 cmake --build --preset debug
 ctest --preset debug
 ```
+
+## 用自己的样例复跑双架构对照
+
+先完成上面的 Linux 容器构建。以下命令生成两种架构、两个角色在 strip 前后的八个文件，用 GNU 工具独立比对。脚本要求输出目录尚不存在。重复实验时传入新目录名，例如 `./tools/compare.sh second`。
+
+```sh
+docker build -t binaryguard-cross:llvm18 - < tools/Dockerfile.cross
+./tools/compare.sh
+python3 -I tests/identity.py build/release/binaryguard replay --dest build/linux/comparison
+```
+
+最后一条使用宿主机的 Release CLI 复验容器生成的样例。可直接查看[已保存的结构化观测](experiments/phase-1/observations.json)。
 
 ## 三个仓库如何配合
 

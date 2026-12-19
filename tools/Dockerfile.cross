@@ -1,0 +1,19 @@
+# Optional second target for the local Linux image. No emulation required.
+FROM binaryguard-dev:llvm18
+USER root
+RUN --mount=type=cache,id=binaryguard-apt,target=/var/cache/apt,sharing=locked \
+    --mount=type=cache,id=binaryguard-lists,target=/var/lib/apt/lists,sharing=locked \
+    set -eu; \
+    case "$(dpkg --print-architecture)" in \
+      arm64) target=x86-64-linux-gnu ;; \
+      amd64) target=aarch64-linux-gnu ;; \
+      *) exit 1 ;; \
+    esac; \
+    export DEBIAN_FRONTEND=noninteractive; \
+    for attempt in 1 2 3; do \
+      if apt-get -o Acquire::Retries=3 -o APT::Update::Error-Mode=any update \
+        && apt-get -o Acquire::Retries=3 -o Acquire::http::Timeout=120 install -y \
+           --no-install-recommends "g++-$target"; then break; fi; \
+      test "$attempt" -lt 3; sleep 5; \
+    done
+USER 10001:10001

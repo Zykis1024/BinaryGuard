@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.24)
-set(usage "Usage: binaryguard version [--json] | --help\n")
+set(usage "Usage: binaryguard version [--json] | inspect FILE | verify --manifest PATH | --help\n")
 set(expected_code 0)
 set(expected_error "")
 set(expected_output "")

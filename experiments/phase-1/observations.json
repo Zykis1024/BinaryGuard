@@ -1,0 +1,928 @@
+{
+  "amd64": {
+    "original": {
+      "publisher": {
+        "bytes": 20064,
+        "sha256": "1844424315a4965b77f326aae95efbb6e138311140062b4bf0797c3b337b3b66",
+        "architecture": "amd64",
+        "build_id": "38eae0738ba29d5a7e92fd0e9449d7362527666e",
+        "interpreter": "/lib64/ld-linux-x86-64.so.2",
+        "needed": [
+          "libc.so.6"
+        ],
+        "entry": 4224,
+        "type": "DYN",
+        "program_headers": [
+          {
+            "type": 6,
+            "offset": 64,
+            "vaddr": 64,
+            "filesz": 728,
+            "memsz": 728,
+            "align": 8,
+            "flags": 4
+          },
+          {
+            "type": 3,
+            "offset": 792,
+            "vaddr": 792,
+            "filesz": 28,
+            "memsz": 28,
+            "align": 1,
+            "flags": 4
+          },
+          {
+            "type": 1,
+            "offset": 0,
+            "vaddr": 0,
+            "filesz": 1576,
+            "memsz": 1576,
+            "align": 4096,
+            "flags": 4
+          },
+          {
+            "type": 1,
+            "offset": 4096,
+            "vaddr": 4096,
+            "filesz": 377,
+            "memsz": 377,
+            "align": 4096,
+            "flags": 5
+          },
+          {
+            "type": 1,
+            "offset": 8192,
+            "vaddr": 8192,
+            "filesz": 244,
+            "memsz": 244,
+            "align": 4096,
+            "flags": 4
+          },
+          {
+            "type": 1,
+            "offset": 11704,
+            "vaddr": 15800,
+            "filesz": 600,
+            "memsz": 608,
+            "align": 4096,
+            "flags": 6
+          },
+          {
+            "type": 2,
+            "offset": 11720,
+            "vaddr": 15816,
+            "filesz": 496,
+            "memsz": 496,
+            "align": 8,
+            "flags": 6
+          },
+          {
+            "type": 4,
+            "offset": 824,
+            "vaddr": 824,
+            "filesz": 48,
+            "memsz": 48,
+            "align": 8,
+            "flags": 4
+          },
+          {
+            "type": 4,
+            "offset": 872,
+            "vaddr": 872,
+            "filesz": 68,
+            "memsz": 68,
+            "align": 4,
+            "flags": 4
+          },
+          {
+            "type": 1685382483,
+            "offset": 824,
+            "vaddr": 824,
+            "filesz": 48,
+            "memsz": 48,
+            "align": 8,
+            "flags": 4
+          },
+          {
+            "type": 1685382480,
+            "offset": 8216,
+            "vaddr": 8216,
+            "filesz": 52,
+            "memsz": 52,
+            "align": 4,
+            "flags": 4
+          },
+          {
+            "type": 1685382481,
+            "offset": 0,
+            "vaddr": 0,
+            "filesz": 0,
+            "memsz": 0,
+            "align": 16,
+            "flags": 6
+          },
+          {
+            "type": 1685382482,
+            "offset": 11704,
+            "vaddr": 15800,
+            "filesz": 584,
+            "memsz": 584,
+            "align": 1,
+            "flags": 4
+          }
+        ]
+      },
+      "inference": {
+        "bytes": 33664,
+        "sha256": "eac92a23589880b98c2a69d8c926221acbfdace574d4134d59bc6775fcb9ba1c",
+        "architecture": "amd64",
+        "build_id": "1c341197d7f868b14fdaa98a11cdee6e11272d15",
+        "interpreter": "/lib64/ld-linux-x86-64.so.2",
+        "needed": [
+          "libstdc++.so.6",
+          "libm.so.6",
+          "libc.so.6"
+        ],
+        "entry": 4464,
+        "type": "DYN",
+        "program_headers": [
+          {
+            "type": 6,
+            "offset": 64,
+            "vaddr": 64,
+            "filesz": 728,
+            "memsz": 728,
+            "align": 8,
+            "flags": 4
+          },
+          {
+            "type": 3,
+            "offset": 792,
+            "vaddr": 792,
+            "filesz": 28,
+            "memsz": 28,
+            "align": 1,
+            "flags": 4
+          },
+          {
+            "type": 1,
+            "offset": 0,
+            "vaddr": 0,
+            "filesz": 2208,
+            "memsz": 2208,
+            "align": 4096,
+            "flags": 4
+          },
+          {
+            "type": 1,
+            "offset": 4096,
+            "vaddr": 4096,
+            "filesz": 617,
+            "memsz": 617,
+            "align": 4096,
+            "flags": 5
+          },
+          {
+            "type": 1,
+            "offset": 8192,
+            "vaddr": 8192,
+            "filesz": 224,
+            "memsz": 224,
+            "align": 4096,
+            "flags": 4
+          },
+          {
+            "type": 1,
+            "offset": 11640,
+            "vaddr": 15736,
+            "filesz": 664,
+            "memsz": 960,
+            "align": 4096,
+            "flags": 6
+          },
+          {
+            "type": 2,
+            "offset": 11656,
+            "vaddr": 15752,
+            "filesz": 528,
+            "memsz": 528,
+            "align": 8,
+            "flags": 6
+          },
+          {
+            "type": 4,
+            "offset": 824,
+            "vaddr": 824,
+            "filesz": 48,
+            "memsz": 48,
+            "align": 8,
+            "flags": 4
+          },
+          {
+            "type": 4,
+            "offset": 872,
+            "vaddr": 872,
+            "filesz": 68,
+            "memsz": 68,
+            "align": 4,
+            "flags": 4
+          },
+          {
+            "type": 1685382483,
+            "offset": 824,
+            "vaddr": 824,
+            "filesz": 48,
+            "memsz": 48,
+            "align": 8,
+            "flags": 4
+          },
+          {
+            "type": 1685382480,
+            "offset": 8196,
+            "vaddr": 8196,
+            "filesz": 52,
+            "memsz": 52,
+            "align": 4,
+            "flags": 4
+          },
+          {
+            "type": 1685382481,
+            "offset": 0,
+            "vaddr": 0,
+            "filesz": 0,
+            "memsz": 0,
+            "align": 16,
+            "flags": 6
+          },
+          {
+            "type": 1685382482,
+            "offset": 11640,
+            "vaddr": 15736,
+            "filesz": 648,
+            "memsz": 648,
+            "align": 1,
+            "flags": 4
+          }
+        ]
+      }
+    },
+    "stripped": {
+      "publisher": {
+        "bytes": 14472,
+        "sha256": "314ce5c8e14f73599c09f829a30c0bd3c061442f12e375321dd9a4bb5ffe9aac",
+        "architecture": "amd64",
+        "build_id": "38eae0738ba29d5a7e92fd0e9449d7362527666e",
+        "interpreter": "/lib64/ld-linux-x86-64.so.2",
+        "needed": [
+          "libc.so.6"
+        ],
+        "entry": 4224,
+        "type": "DYN",
+        "program_headers": [
+          {
+            "type": 6,
+            "offset": 64,
+            "vaddr": 64,
+            "filesz": 728,
+            "memsz": 728,
+            "align": 8,
+            "flags": 4
+          },
+          {
+            "type": 3,
+            "offset": 792,
+            "vaddr": 792,
+            "filesz": 28,
+            "memsz": 28,
+            "align": 1,
+            "flags": 4
+          },
+          {
+            "type": 1,
+            "offset": 0,
+            "vaddr": 0,
+            "filesz": 1576,
+            "memsz": 1576,
+            "align": 4096,
+            "flags": 4
+          },
+          {
+            "type": 1,
+            "offset": 4096,
+            "vaddr": 4096,
+            "filesz": 377,
+            "memsz": 377,
+            "align": 4096,
+            "flags": 5
+          },
+          {
+            "type": 1,
+            "offset": 8192,
+            "vaddr": 8192,
+            "filesz": 244,
+            "memsz": 244,
+            "align": 4096,
+            "flags": 4
+          },
+          {
+            "type": 1,
+            "offset": 11704,
+            "vaddr": 15800,
+            "filesz": 600,
+            "memsz": 608,
+            "align": 4096,
+            "flags": 6
+          },
+          {
+            "type": 2,
+            "offset": 11720,
+            "vaddr": 15816,
+            "filesz": 496,
+            "memsz": 496,
+            "align": 8,
+            "flags": 6
+          },
+          {
+            "type": 4,
+            "offset": 824,
+            "vaddr": 824,
+            "filesz": 48,
+            "memsz": 48,
+            "align": 8,
+            "flags": 4
+          },
+          {
+            "type": 4,
+            "offset": 872,
+            "vaddr": 872,
+            "filesz": 68,
+            "memsz": 68,
+            "align": 4,
+            "flags": 4
+          },
+          {
+            "type": 1685382483,
+            "offset": 824,
+            "vaddr": 824,
+            "filesz": 48,
+            "memsz": 48,
+            "align": 8,
+            "flags": 4
+          },
+          {
+            "type": 1685382480,
+            "offset": 8216,
+            "vaddr": 8216,
+            "filesz": 52,
+            "memsz": 52,
+            "align": 4,
+            "flags": 4
+          },
+          {
+            "type": 1685382481,
+            "offset": 0,
+            "vaddr": 0,
+            "filesz": 0,
+            "memsz": 0,
+            "align": 16,
+            "flags": 6
+          },
+          {
+            "type": 1685382482,
+            "offset": 11704,
+            "vaddr": 15800,
+            "filesz": 584,
+            "memsz": 584,
+            "align": 1,
+            "flags": 4
+          }
+        ]
+      },
+      "inference": {
+        "bytes": 14472,
+        "sha256": "0986142c45bc7efe3b26b060977615712e9d7c2c43b462d74cb509eec4dafb12",
+        "architecture": "amd64",
+        "build_id": "1c341197d7f868b14fdaa98a11cdee6e11272d15",
+        "interpreter": "/lib64/ld-linux-x86-64.so.2",
+        "needed": [
+          "libstdc++.so.6",
+          "libm.so.6",
+          "libc.so.6"
+        ],
+        "entry": 4464,
+        "type": "DYN",
+        "program_headers": [
+          {
+            "type": 6,
+            "offset": 64,
+            "vaddr": 64,
+            "filesz": 728,
+            "memsz": 728,
+            "align": 8,
+            "flags": 4
+          },
+          {
+            "type": 3,
+            "offset": 792,
+            "vaddr": 792,
+            "filesz": 28,
+            "memsz": 28,
+            "align": 1,
+            "flags": 4
+          },
+          {
+            "type": 1,
+            "offset": 0,
+            "vaddr": 0,
+            "filesz": 2208,
+            "memsz": 2208,
+            "align": 4096,
+            "flags": 4
+          },
+          {
+            "type": 1,
+            "offset": 4096,
+            "vaddr": 4096,
+            "filesz": 617,
+            "memsz": 617,
+            "align": 4096,
+            "flags": 5
+          },
+          {
+            "type": 1,
+            "offset": 8192,
+            "vaddr": 8192,
+            "filesz": 224,
+            "memsz": 224,
+            "align": 4096,
+            "flags": 4
+          },
+          {
+            "type": 1,
+            "offset": 11640,
+            "vaddr": 15736,
+            "filesz": 664,
+            "memsz": 960,
+            "align": 4096,
+            "flags": 6
+          },
+          {
+            "type": 2,
+            "offset": 11656,
+            "vaddr": 15752,
+            "filesz": 528,
+            "memsz": 528,
+            "align": 8,
+            "flags": 6
+          },
+          {
+            "type": 4,
+            "offset": 824,
+            "vaddr": 824,
+            "filesz": 48,
+            "memsz": 48,
+            "align": 8,
+            "flags": 4
+          },
+          {
+            "type": 4,
+            "offset": 872,
+            "vaddr": 872,
+            "filesz": 68,
+            "memsz": 68,
+            "align": 4,
+            "flags": 4
+          },
+          {
+            "type": 1685382483,
+            "offset": 824,
+            "vaddr": 824,
+            "filesz": 48,
+            "memsz": 48,
+            "align": 8,
+            "flags": 4
+          },
+          {
+            "type": 1685382480,
+            "offset": 8196,
+            "vaddr": 8196,
+            "filesz": 52,
+            "memsz": 52,
+            "align": 4,
+            "flags": 4
+          },
+          {
+            "type": 1685382481,
+            "offset": 0,
+            "vaddr": 0,
+            "filesz": 0,
+            "memsz": 0,
+            "align": 16,
+            "flags": 6
+          },
+          {
+            "type": 1685382482,
+            "offset": 11640,
+            "vaddr": 15736,
+            "filesz": 648,
+            "memsz": 648,
+            "align": 1,
+            "flags": 4
+          }
+        ]
+      }
+    }
+  },
+  "arm64": {
+    "original": {
+      "publisher": {
+        "bytes": 74512,
+        "sha256": "16935a3635d7ba38fc75e01869bbf7bf3fd0e063f014596c9eee007c55d1766f",
+        "architecture": "arm64",
+        "build_id": "f19b951f8e9e9c88018a3d2e0a0a849033b65958",
+        "interpreter": "/lib/ld-linux-aarch64.so.1",
+        "needed": [
+          "libc.so.6"
+        ],
+        "entry": 1664,
+        "type": "DYN",
+        "program_headers": [
+          {
+            "type": 6,
+            "offset": 64,
+            "vaddr": 64,
+            "filesz": 504,
+            "memsz": 504,
+            "align": 8,
+            "flags": 4
+          },
+          {
+            "type": 3,
+            "offset": 568,
+            "vaddr": 568,
+            "filesz": 27,
+            "memsz": 27,
+            "align": 1,
+            "flags": 4
+          },
+          {
+            "type": 1,
+            "offset": 0,
+            "vaddr": 0,
+            "filesz": 2236,
+            "memsz": 2236,
+            "align": 65536,
+            "flags": 5
+          },
+          {
+            "type": 1,
+            "offset": 64912,
+            "vaddr": 130448,
+            "filesz": 640,
+            "memsz": 648,
+            "align": 65536,
+            "flags": 6
+          },
+          {
+            "type": 2,
+            "offset": 64928,
+            "vaddr": 130464,
+            "filesz": 496,
+            "memsz": 496,
+            "align": 8,
+            "flags": 6
+          },
+          {
+            "type": 4,
+            "offset": 596,
+            "vaddr": 596,
+            "filesz": 68,
+            "memsz": 68,
+            "align": 4,
+            "flags": 4
+          },
+          {
+            "type": 1685382480,
+            "offset": 1996,
+            "vaddr": 1996,
+            "filesz": 60,
+            "memsz": 60,
+            "align": 4,
+            "flags": 4
+          },
+          {
+            "type": 1685382481,
+            "offset": 0,
+            "vaddr": 0,
+            "filesz": 0,
+            "memsz": 0,
+            "align": 16,
+            "flags": 6
+          },
+          {
+            "type": 1685382482,
+            "offset": 64912,
+            "vaddr": 130448,
+            "filesz": 624,
+            "memsz": 624,
+            "align": 1,
+            "flags": 4
+          }
+        ]
+      },
+      "inference": {
+        "bytes": 88112,
+        "sha256": "24885b8ba67dea2fad020a6d83d0bc8cb83018691242467f0a9c2567db538d45",
+        "architecture": "arm64",
+        "build_id": "1ed851a220bfbd4650e01e58eb6829a07bf0a5a0",
+        "interpreter": "/lib/ld-linux-aarch64.so.1",
+        "needed": [
+          "libstdc++.so.6",
+          "libm.so.6",
+          "libc.so.6",
+          "ld-linux-aarch64.so.1"
+        ],
+        "entry": 2624,
+        "type": "DYN",
+        "program_headers": [
+          {
+            "type": 6,
+            "offset": 64,
+            "vaddr": 64,
+            "filesz": 504,
+            "memsz": 504,
+            "align": 8,
+            "flags": 4
+          },
+          {
+            "type": 3,
+            "offset": 568,
+            "vaddr": 568,
+            "filesz": 27,
+            "memsz": 27,
+            "align": 1,
+            "flags": 4
+          },
+          {
+            "type": 1,
+            "offset": 0,
+            "vaddr": 0,
+            "filesz": 3176,
+            "memsz": 3176,
+            "align": 65536,
+            "flags": 5
+          },
+          {
+            "type": 1,
+            "offset": 64816,
+            "vaddr": 130352,
+            "filesz": 736,
+            "memsz": 744,
+            "align": 65536,
+            "flags": 6
+          },
+          {
+            "type": 2,
+            "offset": 64832,
+            "vaddr": 130368,
+            "filesz": 544,
+            "memsz": 544,
+            "align": 8,
+            "flags": 6
+          },
+          {
+            "type": 4,
+            "offset": 596,
+            "vaddr": 596,
+            "filesz": 68,
+            "memsz": 68,
+            "align": 4,
+            "flags": 4
+          },
+          {
+            "type": 1685382480,
+            "offset": 2928,
+            "vaddr": 2928,
+            "filesz": 60,
+            "memsz": 60,
+            "align": 4,
+            "flags": 4
+          },
+          {
+            "type": 1685382481,
+            "offset": 0,
+            "vaddr": 0,
+            "filesz": 0,
+            "memsz": 0,
+            "align": 16,
+            "flags": 6
+          },
+          {
+            "type": 1685382482,
+            "offset": 64816,
+            "vaddr": 130352,
+            "filesz": 720,
+            "memsz": 720,
+            "align": 1,
+            "flags": 4
+          }
+        ]
+      }
+    },
+    "stripped": {
+      "publisher": {
+        "bytes": 67496,
+        "sha256": "021830babe57f772241beb623150adcb1b92bd8ba525a606ef717c788c5d8dd7",
+        "architecture": "arm64",
+        "build_id": "f19b951f8e9e9c88018a3d2e0a0a849033b65958",
+        "interpreter": "/lib/ld-linux-aarch64.so.1",
+        "needed": [
+          "libc.so.6"
+        ],
+        "entry": 1664,
+        "type": "DYN",
+        "program_headers": [
+          {
+            "type": 6,
+            "offset": 64,
+            "vaddr": 64,
+            "filesz": 504,
+            "memsz": 504,
+            "align": 8,
+            "flags": 4
+          },
+          {
+            "type": 3,
+            "offset": 568,
+            "vaddr": 568,
+            "filesz": 27,
+            "memsz": 27,
+            "align": 1,
+            "flags": 4
+          },
+          {
+            "type": 1,
+            "offset": 0,
+            "vaddr": 0,
+            "filesz": 2236,
+            "memsz": 2236,
+            "align": 65536,
+            "flags": 5
+          },
+          {
+            "type": 1,
+            "offset": 64912,
+            "vaddr": 130448,
+            "filesz": 640,
+            "memsz": 648,
+            "align": 65536,
+            "flags": 6
+          },
+          {
+            "type": 2,
+            "offset": 64928,
+            "vaddr": 130464,
+            "filesz": 496,
+            "memsz": 496,
+            "align": 8,
+            "flags": 6
+          },
+          {
+            "type": 4,
+            "offset": 596,
+            "vaddr": 596,
+            "filesz": 68,
+            "memsz": 68,
+            "align": 4,
+            "flags": 4
+          },
+          {
+            "type": 1685382480,
+            "offset": 1996,
+            "vaddr": 1996,
+            "filesz": 60,
+            "memsz": 60,
+            "align": 4,
+            "flags": 4
+          },
+          {
+            "type": 1685382481,
+            "offset": 0,
+            "vaddr": 0,
+            "filesz": 0,
+            "memsz": 0,
+            "align": 16,
+            "flags": 6
+          },
+          {
+            "type": 1685382482,
+            "offset": 64912,
+            "vaddr": 130448,
+            "filesz": 624,
+            "memsz": 624,
+            "align": 1,
+            "flags": 4
+          }
+        ]
+      },
+      "inference": {
+        "bytes": 67496,
+        "sha256": "3e87298f5d1c31937c6ad234ab09f08280c545bf51ce51a5c799f4fee82e9d26",
+        "architecture": "arm64",
+        "build_id": "1ed851a220bfbd4650e01e58eb6829a07bf0a5a0",
+        "interpreter": "/lib/ld-linux-aarch64.so.1",
+        "needed": [
+          "libstdc++.so.6",
+          "libm.so.6",
+          "libc.so.6",
+          "ld-linux-aarch64.so.1"
+        ],
+        "entry": 2624,
+        "type": "DYN",
+        "program_headers": [
+          {
+            "type": 6,
+            "offset": 64,
+            "vaddr": 64,
+            "filesz": 504,
+            "memsz": 504,
+            "align": 8,
+            "flags": 4
+          },
+          {
+            "type": 3,
+            "offset": 568,
+            "vaddr": 568,
+            "filesz": 27,
+            "memsz": 27,
+            "align": 1,
+            "flags": 4
+          },
+          {
+            "type": 1,
+            "offset": 0,
+            "vaddr": 0,
+            "filesz": 3176,
+            "memsz": 3176,
+            "align": 65536,
+            "flags": 5
+          },
+          {
+            "type": 1,
+            "offset": 64816,
+            "vaddr": 130352,
+            "filesz": 736,
+            "memsz": 744,
+            "align": 65536,
+            "flags": 6
+          },
+          {
+            "type": 2,
+            "offset": 64832,
+            "vaddr": 130368,
+            "filesz": 544,
+            "memsz": 544,
+            "align": 8,
+            "flags": 6
+          },
+          {
+            "type": 4,
+            "offset": 596,
+            "vaddr": 596,
+            "filesz": 68,
+            "memsz": 68,
+            "align": 4,
+            "flags": 4
+          },
+          {
+            "type": 1685382480,
+            "offset": 2928,
+            "vaddr": 2928,
+            "filesz": 60,
+            "memsz": 60,
+            "align": 4,
+            "flags": 4
+          },
+          {
+            "type": 1685382481,
+            "offset": 0,
+            "vaddr": 0,
+            "filesz": 0,
+            "memsz": 0,
+            "align": 16,
+            "flags": 6
+          },
+          {
+            "type": 1685382482,
+            "offset": 64816,
+            "vaddr": 130352,
+            "filesz": 720,
+            "memsz": 720,
+            "align": 1,
+            "flags": 4
+          }
+        ]
+      }
+    }
+  }
+}
