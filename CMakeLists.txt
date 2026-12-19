@@ -1,0 +1,66 @@
+cmake_minimum_required(VERSION 3.24)
+project(BinaryGuard VERSION 0.1.0 LANGUAGES C CXX)
+
+include(CTest)
+include(GNUInstallDirs)
+option(BINARYGUARD_SANITIZE "Enable ASan and UBSan for project targets" OFF)
+set(CMAKE_CXX_EXTENSIONS OFF)
+set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
+
+if(APPLE)
+  # Homebrew keeps versioned LLVM kegs outside the default search path.
+  list(APPEND CMAKE_PREFIX_PATH /opt/homebrew/opt/llvm@18 /usr/local/opt/llvm@18
+       /opt/homebrew /usr/local)
+  if(NOT OPENSSL_ROOT_DIR AND NOT DEFINED ENV{OPENSSL_ROOT_DIR})
+    find_path(OPENSSL_ROOT_DIR include/openssl/evp.h
+      HINTS /opt/homebrew/opt/openssl /usr/local/opt/openssl)
+  endif()
+endif()
+find_package(LLVM CONFIG REQUIRED HINTS /usr/lib/llvm-18/lib/cmake/llvm)
+if(NOT LLVM_VERSION_MAJOR EQUAL 18)
+  message(FATAL_ERROR "BinaryGuard needs LLVM 18. Set LLVM_DIR to llvm-config-18 --cmakedir.")
+endif()
+find_package(OpenSSL 3 REQUIRED COMPONENTS Crypto)
+find_package(nlohmann_json 3.11 CONFIG REQUIRED)
+message(STATUS "BinaryGuard ${PROJECT_VERSION} | LLVM ${LLVM_PACKAGE_VERSION} | Crypto ${OPENSSL_VERSION} | JSON ${nlohmann_json_VERSION}")
+
+add_library(bg_options INTERFACE)
+target_compile_features(bg_options INTERFACE cxx_std_20)
+target_compile_options(bg_options INTERFACE -Wall -Wextra -Wpedantic -Werror -Wconversion -Wshadow)
+if(BINARYGUARD_SANITIZE)
+  if(NOT CMAKE_CXX_COMPILER_ID MATCHES "Clang|GNU")
+    message(FATAL_ERROR "Sanitizers require Clang or GCC")
+  endif()
+  target_compile_options(bg_options INTERFACE -fsanitize=address,undefined
+    -fno-sanitize-recover=all -fno-omit-frame-pointer)
+  target_link_options(bg_options INTERFACE -fsanitize=address,undefined)
+endif()
+
+configure_file(cmake/version.hpp.in generated/binaryguard/version.hpp @ONLY)
+add_library(binaryguard_core STATIC src/core.cpp)
+add_library(BinaryGuard::core ALIAS binaryguard_core)
+target_compile_features(binaryguard_core PUBLIC cxx_std_20)
+target_include_directories(binaryguard_core PUBLIC include "${CMAKE_CURRENT_BINARY_DIR}/generated")
+target_include_directories(binaryguard_core SYSTEM PRIVATE ${LLVM_INCLUDE_DIRS})
+target_link_libraries(binaryguard_core PRIVATE bg_options LLVMObject OpenSSL::Crypto
+  nlohmann_json::nlohmann_json)
+
+add_executable(binaryguard app/main.cpp)
+target_link_libraries(binaryguard PRIVATE BinaryGuard::core bg_options)
+install(TARGETS binaryguard RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
+
+if(BUILD_TESTING)
+  add_executable(bg_sample examples/sample.cpp)
+  target_link_libraries(bg_sample PRIVATE bg_options)
+  add_executable(bg_tests tests/core.cpp)
+  target_link_libraries(bg_tests PRIVATE BinaryGuard::core bg_options nlohmann_json::nlohmann_json)
+  add_dependencies(bg_tests bg_sample)
+  foreach(case IN ITEMS sha256 object invalid metadata)
+    add_test(NAME core.${case} COMMAND bg_tests "${case}" "$<TARGET_FILE:bg_sample>")
+  endforeach()
+  foreach(case IN ITEMS version json help missing extra audit)
+    add_test(NAME cli.${case} COMMAND "${CMAKE_COMMAND}"
+      "-DPROGRAM=$<TARGET_FILE:binaryguard>" "-DVERSION=${PROJECT_VERSION}"
+      "-DCASE=${case}" -P "${CMAKE_CURRENT_SOURCE_DIR}/tests/cli.cmake")
+  endforeach()
+endif()

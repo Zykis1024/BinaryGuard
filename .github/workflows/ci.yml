@@ -1,0 +1,37 @@
+name: BinaryGuard CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  linux:
+    name: Linux / ${{ matrix.preset }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        preset: [debug, release, sanitize]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Install toolchain
+        run: |
+          sudo apt-get -o Acquire::Retries=3 update
+          sudo apt-get -o Acquire::Retries=3 install -y --no-install-recommends \
+            binutils cmake g++ libssl-dev llvm-18-dev ninja-build nlohmann-json3-dev libzstd-dev zlib1g-dev
+          dpkg-query -W cmake ninja-build g++ llvm-18-dev libssl-dev nlohmann-json3-dev
+      - name: Build and test
+        run: ./tools/check.sh "${{ matrix.preset }}"
+      - name: Verify installed CLI
+        if: matrix.preset == 'release'
+        run: |
+          cmake --install build/release --prefix "$RUNNER_TEMP/binaryguard"
+          "$RUNNER_TEMP/binaryguard/bin/binaryguard" version --json
