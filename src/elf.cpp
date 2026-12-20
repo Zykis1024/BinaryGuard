@@ -104,6 +104,8 @@ void read_dynamic(View data, View dynamic, Identity& result) {
         } else if (tag == elf::DT_BIND_NOW) {
             require(!result.dynamic.bind_now, "duplicate_dynamic_tag");
             result.dynamic.bind_now = true;
+        } else if (tag == elf::DT_TEXTREL) {
+            result.dynamic.textrel = true;
         } else if (tag == elf::DT_RPATH) {
             once(rpath, value);
         } else if (tag == elf::DT_RUNPATH) {

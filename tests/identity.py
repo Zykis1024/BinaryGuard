@@ -87,6 +87,8 @@ def experiment(cli, root, arch, compiler, strip):
             path.chmod(0o600)
             expected = reference(path)
             actual = json.loads(run(cli, "inspect", path))
+            abi = json.loads(run(cli, "abi", path))
+            check(abi["passed"] and abi["sha256"] == expected["sha256"], "ABI layout")
             check(expected == actual and actual["architecture"] == arch, (arch, role, "readelf"))
             fields = ("sha256", "build_id", "bytes", "needed")
             rows.append(dict(common, role=role, path=name, **{k: expected[k] for k in fields}))

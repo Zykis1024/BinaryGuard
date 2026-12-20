@@ -53,7 +53,7 @@ binaryguard::AuditRequest arguments(char** argv) {
 
 int main(int argc, char** argv) {
     constexpr std::string_view usage =
-        "Usage: binaryguard version [--json] | inspect FILE | verify --manifest PATH | check "
+        "Usage: binaryguard version [--json] | inspect FILE | abi FILE | verify --manifest PATH | check "
         "--manifest PATH --policy FILE | audit --manifest PATH --policy FILE --run-id HEX32 "
         "--output NEW | scan --policy FILE [--baseline-policy FILE | --baseline-file ELF] "
         "[--sarif NEW --source REPO_PATH] ELF... | --help\n";
@@ -67,6 +67,12 @@ int main(int argc, char** argv) {
             std::cout << binaryguard::version_json() << '\n';
         } else if (argc == 3 && command == "inspect") {
             std::cout << binaryguard::inspect_file(argv[2]) << '\n';
+        } else if (argc == 3 && command == "abi") {
+            const auto result = binaryguard::abi_profile(argv[2]);
+            std::cout << result.json << '\n';
+            if (!std::cout.flush())
+                return 2;
+            return result.passed ? 0 : 1;
         } else if (argc == 4 && command == "verify" && std::string_view(argv[2]) == "--manifest") {
             std::cout << binaryguard::verify_manifest(argv[3]) << '\n';
         } else if (argc == 6 && command == "check" && std::string_view(argv[2]) == "--manifest" &&

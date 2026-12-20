@@ -31,6 +31,7 @@ struct CheckResult {
     std::string json;
 };
 
+[[nodiscard]] CheckResult abi_profile(const std::string& path);
 [[nodiscard]] CheckResult check_manifest(const std::string& manifest, const std::string& policy);
 
 } // namespace binaryguard

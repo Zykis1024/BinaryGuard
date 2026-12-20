@@ -20,7 +20,7 @@ struct Segment {
 
 struct DynamicFacts {
     std::uint64_t flags{}, flags1{};
-    bool bind_now{}, rpath{}, runpath{};
+    bool bind_now{}, rpath{}, runpath{}, textrel{};
 };
 
 struct Identity {
