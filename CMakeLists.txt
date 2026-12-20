@@ -56,6 +56,9 @@ install(TARGETS binaryguard RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
 
 if(BUILD_TESTING)
   find_package(Python3 3.9 REQUIRED COMPONENTS Interpreter)
+  add_test(NAME scan.budget COMMAND "${Python3_EXECUTABLE}" -I
+    "${CMAKE_CURRENT_SOURCE_DIR}/tests/budget.py" "$<TARGET_FILE:binaryguard>")
+  set_tests_properties(scan.budget PROPERTIES TIMEOUT 60)
   add_test(NAME abi.layout COMMAND "${Python3_EXECUTABLE}" -I
     "${CMAKE_CURRENT_SOURCE_DIR}/tests/abi.py" "$<TARGET_FILE:binaryguard>")
   add_executable(policy_tests tests/policy.cpp)

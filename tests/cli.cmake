@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.24)
-set(usage "Usage: binaryguard version [--json] | inspect FILE | abi FILE | verify --manifest PATH | check --manifest PATH --policy FILE | audit --manifest PATH --policy FILE --run-id HEX32 --output NEW | scan --policy FILE [--baseline-policy FILE | --baseline-file ELF] [--sarif NEW --source REPO_PATH] ELF... | --help\n")
+set(usage "Usage: binaryguard version [--json] | inspect FILE | abi FILE | verify --manifest PATH | check --manifest PATH --policy FILE | audit --manifest PATH --policy FILE --run-id HEX32 --output NEW | scan --policy FILE [--max-bytes N] [--baseline-policy FILE | --baseline-file ELF] [--sarif NEW --source REPO_PATH] ELF... | --help\n")
 set(expected_code 0)
 set(expected_error "")
 set(expected_output "")

@@ -92,9 +92,12 @@ Profile profile(const Path& file) {
     }
 }
 
-Identity read_program(const Path& path) {
+Identity read_program(const Path& path, std::size_t& remaining) {
     const detail::PinnedPath input(path);
-    auto id = identify(input.parent.read(input.leaf, detail::max_program));
+    // Directory::read checks the tighter limit before allocation on the same fd.
+    auto bytes = input.parent.read(input.leaf, std::min(remaining, detail::max_program));
+    remaining -= bytes.size();
+    auto id = identify(bytes);
     std::sort(id.needed.begin(), id.needed.end());
     require(!id.needed.empty() && std::adjacent_find(id.needed.begin(), id.needed.end()) ==
                                       id.needed.end(), "scan_dependencies");
@@ -217,6 +220,8 @@ CheckResult scan(const ScanRequest& req) {
                 req.sarif.empty() == req.source.empty(), "scan_arguments");
     if (!req.sarif.empty())
         require(relative_uri(req.source), "scan_source");
+    require(req.max_bytes > 0 && req.max_bytes <= max_scan_bytes, "scan_budget");
+    auto remaining = req.max_bytes;
     const auto p = profile(req.policy);
     Json report = {{"schema", "binaryguard/scan/v1"}, {"tool_version", version},
                    {"policy_sha256", p.digest}, {"artifacts", Json::array()}};
@@ -235,7 +240,7 @@ CheckResult scan(const ScanRequest& req) {
     unsigned errors = 0, warnings = 0;
     auto& rows = report["artifacts"];
     for (const auto& [name, path] : files) {
-        const auto id = read_program(path);
+        const auto id = read_program(path, remaining);
         const auto current = evaluate(id, p);
         errors += current.errors;
         warnings += current.warnings;
@@ -246,7 +251,7 @@ CheckResult scan(const ScanRequest& req) {
         if (prior) {
             row["comparison"] = comparison(id, evaluate(id, *prior), id, current);
         } else if (!req.baseline_file.empty()) {
-            const auto before = read_program(req.baseline_file);
+            const auto before = read_program(req.baseline_file, remaining);
             row["comparison"] = comparison(before, evaluate(before, p), id, current);
         }
         rows.push_back(std::move(row));

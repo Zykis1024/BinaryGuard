@@ -5,6 +5,7 @@
 #include "binaryguard/version.hpp"
 #include "binaryguard/scan.hpp"
 
+#include <charconv>
 #include <csignal>
 #include <exception>
 #include <iostream>
@@ -14,8 +15,9 @@
 namespace {
 binaryguard::ScanRequest scan_arguments(int argc, char** argv) {
     binaryguard::ScanRequest request;
+    std::string budget;
     std::map<std::string_view, std::string*> options{
-        {"--policy", &request.policy}, {"--baseline-policy", &request.baseline_policy},
+        {"--max-bytes", &budget}, {"--policy", &request.policy}, {"--baseline-policy", &request.baseline_policy},
         {"--baseline-file", &request.baseline_file}, {"--sarif", &request.sarif},
         {"--source", &request.source}};
     for (int i = 2; i < argc; ++i) {
@@ -29,6 +31,12 @@ binaryguard::ScanRequest scan_arguments(int argc, char** argv) {
             throw binaryguard::InputError("scan_arguments");
         *it->second = argv[i];
         options.erase(it);
+    }
+    if (!budget.empty()) {
+        const auto* end = budget.data() + budget.size();
+        const auto result = std::from_chars(budget.data(), end, request.max_bytes);
+        if (result.ec != std::errc{} || result.ptr != end || budget.front() == '0')
+            throw binaryguard::InputError("scan_budget");
     }
     return request;
 }
@@ -55,7 +63,7 @@ int main(int argc, char** argv) {
     constexpr std::string_view usage =
         "Usage: binaryguard version [--json] | inspect FILE | abi FILE | verify --manifest PATH | check "
         "--manifest PATH --policy FILE | audit --manifest PATH --policy FILE --run-id HEX32 "
-        "--output NEW | scan --policy FILE [--baseline-policy FILE | --baseline-file ELF] "
+        "--output NEW | scan --policy FILE [--max-bytes N] [--baseline-policy FILE | --baseline-file ELF] "
         "[--sarif NEW --source REPO_PATH] ELF... | --help\n";
     const std::string_view command = argc > 1 ? argv[1] : "";
     try {
