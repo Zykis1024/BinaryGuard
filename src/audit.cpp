@@ -53,14 +53,11 @@ bool audit(const AuditRequest& request) {
         request.run_id.find_first_not_of("0123456789abcdef") != std::string::npos)
         throw InputError("invalid_run_id");
 
-    const std::filesystem::path input(request.manifest), config(request.policy),
-        output(request.output);
-    const detail::Directory package(input.parent_path().string());
-    const detail::Directory destination(output.parent_path().string());
-    destination.require_outside(package);
-    const auto manifest = detail::read_document(package, input.filename().string());
-    const auto policy = detail::read_document(detail::Directory(config.parent_path().string()),
-                                              config.filename().string());
+    const detail::PinnedPath input(request.manifest), output(request.output);
+    output.parent.require_outside(input.parent);
+    const auto manifest = detail::read_document(input.parent, input.leaf);
+    const detail::PinnedPath config(request.policy);
+    const auto policy = detail::read_document(config.parent, config.leaf);
 
     // Once both digests exist an input failure can be bound to this invocation.
     // Never convert a publication failure into a second publication attempt.
@@ -68,12 +65,12 @@ bool audit(const AuditRequest& request) {
         auto data = render(request, manifest, policy, result);
         if (data.size() > 128 * 1024 || Clock::now() - start >= std::chrono::seconds(120))
             throw InputError("report_budget");
-        destination.publish(output.filename().string(), data);
+        output.parent.publish(output.leaf, data);
     };
     detail::Assessment assessment;
     try {
         const auto parsed = Policy::parse(policy.bytes);
-        assessment = detail::assess(detail::verify_snapshot(package, manifest), parsed);
+        assessment = detail::assess(detail::verify_snapshot(input.parent, manifest), parsed);
     } catch (const InputError&) {
         publish(nullptr);
         throw;

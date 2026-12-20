@@ -82,7 +82,8 @@ Directory::~Directory() {
     ::close(fd_);
 }
 
-std::vector<std::byte> Directory::read(const std::string& relative, std::size_t limit) const {
+std::vector<std::byte> Directory::read(const std::string& relative, std::size_t limit,
+                                      std::optional<std::size_t> expected) const {
     // The v1 profile allows a leaf or a single bin/ child, never a caller-controlled tree.
     const bool child = relative.starts_with("bin/");
     const auto name = relative.substr(child ? 4 : 0);
@@ -97,7 +98,11 @@ std::vector<std::byte> Directory::read(const std::string& relative, std::size_t 
     const auto before = metadata(file.get());
     if (before.st_size <= 0 || static_cast<std::uint64_t>(before.st_size) > limit)
         throw InputError("invalid_size");
-    std::vector<std::byte> bytes(static_cast<std::size_t>(before.st_size));
+    const auto size = static_cast<std::size_t>(before.st_size);
+    // Reject a manifest mismatch before allocating or hashing a large artifact.
+    if (expected && size != *expected)
+        throw InputError("size_mismatch");
+    std::vector<std::byte> bytes(size);
     std::size_t offset = 0;
     while (offset < bytes.size()) {
         const auto count = ::read(file.get(), bytes.data() + offset, bytes.size() - offset);
@@ -155,7 +160,16 @@ class PublicationMask {
 struct StagedName {
     int directory;
     const std::string& name;
-    ~StagedName() { ::unlinkat(directory, name.c_str(), 0); }
+    bool linked = true;
+    void remove() {
+        if (::unlinkat(directory, name.c_str(), 0))
+            throw InputError("output_cleanup");
+        linked = false;
+    }
+    ~StagedName() {
+        if (linked)
+            ::unlinkat(directory, name.c_str(), 0);
+    }
 };
 } // namespace
 
@@ -198,5 +212,10 @@ void Directory::publish(const std::string& leaf, const std::string& data) const 
     // entry, even if another auditor won the race or the leaf is a symlink.
     if (::linkat(fd_, temp.c_str(), fd_, leaf.c_str(), 0) != 0)
         throw InputError(errno == EEXIST ? "output_exists" : "output_publish");
+    cleanup.remove();
+    // The final link is visible now. A sync error means durability is unknown.
+    // Never roll back by name, which could delete another writer's output.
+    if (::fsync(fd_) != 0)
+        throw InputError("output_sync");
 }
 } // namespace binaryguard::detail

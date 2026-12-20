@@ -71,6 +71,10 @@ if(BUILD_TESTING)
     "${CMAKE_CURRENT_SOURCE_DIR}/tests/joint_record.py")
   add_test(NAME benchmark.evidence COMMAND "${Python3_EXECUTABLE}" -I
     "${CMAKE_CURRENT_SOURCE_DIR}/tests/evidence.py")
+  add_executable(snapshot_tests tests/snapshot.cpp)
+  target_include_directories(snapshot_tests PRIVATE src)
+  target_link_libraries(snapshot_tests PRIVATE BinaryGuard::core bg_options)
+  add_test(NAME snapshot.pin_and_publish COMMAND snapshot_tests)
   add_executable(audit_cycles tests/audit_cycles.cpp)
   target_link_libraries(audit_cycles PRIVATE BinaryGuard::core bg_options)
   add_test(NAME audit.cycles COMMAND "${Python3_EXECUTABLE}" -I

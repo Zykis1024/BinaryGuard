@@ -88,8 +88,7 @@ void validate_rows(const Json& data) {
 
 detail::Program verify_one(const Directory& dir, const Json& row) {
     const auto path = row.at("path").get<std::string>();
-    const auto bytes = dir.read(path, detail::max_program);
-    check(bytes.size() == row.at("bytes"), "size_mismatch");
+    const auto bytes = dir.read(path, detail::max_program, row.at("bytes").get<std::size_t>());
     auto value = identify(bytes);
     check(row.at("architecture") == value.architecture, "architecture_mismatch");
     check(row.at("sha256") == value.sha256, "digest_mismatch");
@@ -125,9 +124,8 @@ Json detail::parse_json(Bytes bytes) {
 }
 
 std::string inspect_file(const std::string& path) {
-    const std::filesystem::path file(path);
-    const Directory dir(file.parent_path().string());
-    return facts(identify(dir.read(file.filename().string(), detail::max_program))).dump();
+    const detail::PinnedPath file(path);
+    return facts(identify(file.parent.read(file.leaf, detail::max_program))).dump();
 }
 
 detail::Document detail::read_document(const Directory& dir, const std::string& leaf) {
@@ -137,9 +135,8 @@ detail::Document detail::read_document(const Directory& dir, const std::string& 
 }
 
 detail::Manifest detail::load_verified(const std::string& path) {
-    const std::filesystem::path file(path);
-    const Directory dir(file.parent_path().string());
-    return verify_snapshot(dir, read_document(dir, file.filename().string()));
+    const detail::PinnedPath file(path);
+    return verify_snapshot(file.parent, read_document(file.parent, file.leaf));
 }
 
 detail::Manifest detail::verify_snapshot(const Directory& dir, const Document& document) {

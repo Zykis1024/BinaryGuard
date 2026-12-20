@@ -56,8 +56,8 @@ struct Profile {
 };
 
 Profile profile(const Path& file) {
-    const auto doc = detail::read_document(detail::Directory(file.parent_path().string()),
-                                           file.filename().string());
+    const detail::PinnedPath input(file);
+    const auto doc = detail::read_document(input.parent, input.leaf);
     try {
         const auto cfg = detail::parse_json(doc.bytes);
         require(cfg.is_object() && cfg.size() == 4 &&
@@ -93,8 +93,8 @@ Profile profile(const Path& file) {
 }
 
 Identity read_program(const Path& path) {
-    const detail::Directory dir(path.parent_path().string());
-    auto id = identify(dir.read(path.filename().string(), detail::max_program));
+    const detail::PinnedPath input(path);
+    auto id = identify(input.parent.read(input.leaf, detail::max_program));
     std::sort(id.needed.begin(), id.needed.end());
     require(!id.needed.empty() && std::adjacent_find(id.needed.begin(), id.needed.end()) ==
                                       id.needed.end(), "scan_dependencies");
@@ -255,9 +255,8 @@ CheckResult scan(const ScanRequest& req) {
     report["decision"] = errors ? "reject" : "pass";
     const auto output = report.dump();
     if (!req.sarif.empty()) {
-        const Path path(req.sarif);
-        const detail::Directory dir(path.parent_path().string());
-        dir.publish(path.filename().string(), sarif(rows, req.source, p).dump() + "\n");
+        const detail::PinnedPath target(req.sarif);
+        target.parent.publish(target.leaf, sarif(rows, req.source, p).dump() + "\n");
     }
     return {errors == 0, output};
 }

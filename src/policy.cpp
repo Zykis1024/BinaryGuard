@@ -202,9 +202,8 @@ detail::Assessment detail::assess(const Manifest& manifest, const Policy& policy
 }
 
 CheckResult check_manifest(const std::string& manifest_path, const std::string& policy_path) {
-    const std::filesystem::path file(policy_path);
-    const detail::Directory dir(file.parent_path().string());
-    const auto source = detail::read_document(dir, file.filename().string());
+    const detail::PinnedPath file(policy_path);
+    const auto source = detail::read_document(file.parent, file.leaf);
     const auto policy = Policy::parse(source.bytes);
     const auto manifest = detail::load_verified(manifest_path);
     const auto assessment = detail::assess(manifest, policy);
