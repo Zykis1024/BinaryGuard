@@ -6,6 +6,7 @@
 
 | Task · 任务 | Guide · 方法 | Code or evidence · 实现与证据 |
 | --- | --- | --- |
+| Scan a CMake project · 通用审计 | [Policy and CI](phase-6-report.md) · [Workflow](../examples/standalone/github-actions.yml) | [Scanner](../src/scan.cpp) · [Samples](../experiments/scan/linux-arm64.json) |
 | Inspect three outcomes · 体验三种结果 | [Quickstart](../README.md#quickstart) · [保留报告](commands.zh-CN.md#使用本仓样例) | [Demo](../examples/audit_demo.py) · [Report checks](../tests/audit_contract.py) |
 | Verify file identity · 核对文件身份 | [Scope](guide.md#scope-and-limits) · [ELF 读取方法](phase-1-report.md) | [Snapshot](../src/snapshot.cpp) · [ELF parser](../src/elf.cpp) · [Manifest](../src/identity.cpp) |
 | Explain a rejection · 理解策略 | [Policy rules](../README.md#five-checks-per-executable) · [策略判定](phase-2-report.md) | [Policy file](../policies/modelshield-v1.json) · [Engine](../src/policy.cpp) · [Test matrix](../experiments/phase-2/matrix.json) |

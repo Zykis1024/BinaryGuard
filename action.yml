@@ -1,0 +1,51 @@
+name: BinaryGuard standalone ELF check
+description: Check a Linux executable against an explicit policy and produce JSON and SARIF
+inputs:
+  target:
+    description: Path to the executable produced by this build
+    required: true
+  policy:
+    description: Standalone policy JSON
+    required: true
+  source:
+    description: Tracked build definition relative to the repository root
+    required: true
+  cli:
+    description: Trusted prebuilt BinaryGuard CLI, or leave empty to compile this action
+    required: false
+    default: ''
+outputs:
+  directory:
+    description: Unique directory containing report.json and results.sarif after exit 0 or 1
+    value: ${{ steps.check.outputs.directory }}
+  code:
+    description: Scanner exit code
+    value: ${{ steps.check.outputs.code }}
+runs:
+  using: composite
+  steps:
+    - id: check
+      shell: bash
+      env:
+        TARGET: ${{ inputs.target }}
+        POLICY: ${{ inputs.policy }}
+        SOURCE: ${{ inputs.source }}
+        CLI: ${{ inputs.cli }}
+      run: |
+        set -euo pipefail
+        if [[ -z "$CLI" ]]; then
+          build=$(mktemp -d "$RUNNER_TEMP/bg-build.XXXXXXXX")
+          cmake -S "$GITHUB_ACTION_PATH" -B "$build" -G Ninja -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=OFF
+          cmake --build "$build" --target binaryguard --parallel 2
+          CLI="$build/binaryguard"
+        fi
+        test -f "$SOURCE"
+        out=$(mktemp -d "$RUNNER_TEMP/bg-scan.XXXXXXXX")
+        code=0
+        "$CLI" scan --policy "$POLICY" --source "$SOURCE" --sarif "$out/results.sarif" "$TARGET" > "$out/report.json" || code=$?
+        echo "code=$code" >> "$GITHUB_OUTPUT"
+        if [[ "$code" == 0 || "$code" == 1 ]]; then
+          test -s "$out/results.sarif" && test -s "$out/report.json" || exit 2
+          echo "directory=$out" >> "$GITHUB_OUTPUT"
+        fi
+        exit "$code"

@@ -162,17 +162,19 @@ Policy Policy::parse(Bytes bytes) {
     }
 }
 
+Findings detail::hardening(const Identity& id) {
+    return {{"elf.pie", pie(id)}, {"elf.full_relro", relro(id)}, {"elf.nx_stack", stack(id)},
+            {"elf.no_search_path", search_path(id.dynamic)}};
+}
+
 Findings Policy::evaluate(const Identity& id, const std::string& path) const {
     require(allowed_.contains(path) && loaders_.contains(id.architecture) &&
                 (id.type == "EXEC" || id.type == "DYN") && !id.interpreter.empty() &&
                 !id.needed.empty(),
             "policy_target");
-    return {
-        {"elf.pie", pie(id)},
-        {"elf.full_relro", relro(id)},
-        {"elf.nx_stack", stack(id)},
-        {"elf.no_search_path", search_path(id.dynamic)},
-        {"elf.dependencies", dependencies(id, allowed_.at(path), loaders_.at(id.architecture))}};
+    auto rules = detail::hardening(id);
+    rules.emplace("elf.dependencies", dependencies(id, allowed_.at(path), loaders_.at(id.architecture)));
+    return rules;
 }
 
 bool detail::Decision::passed() const {

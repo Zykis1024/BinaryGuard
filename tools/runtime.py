@@ -21,7 +21,7 @@ printf '%s  %s.tar.gz\\n' "$2" "$1" | sha256sum -c - >/dev/null || exit 77
 tar -xzf "$1.tar.gz" -C /tmp
 cd "/tmp/$1"
 sha256sum -c SHA256SUMS >/dev/null
-test -s LICENSE && test -s THIRD_PARTY.md || exit 79
+test -s LICENSE && test -s THIRD_PARTY.md && test -s standalone.json || exit 79
 cmp_build=$(sha256sum build.json)
 test "${cmp_build%% *}" = "$3"
 printf '%s  bin/binaryguard\\n' "$4" | sha256sum -c - >/dev/null || exit 78

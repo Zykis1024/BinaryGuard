@@ -4,6 +4,9 @@
 
 ## Unreleased · main
 
+- Added [standalone ELF checks](docs/phase-6-report.md) with configurable levels, a dependency allowlist, build and policy comparisons, batches of up to 64 files and SARIF 2.1.0 export.
+- Added a [composite GitHub Action](action.yml), [independent CMake example](examples/standalone/CMakeLists.txt), schema validation and [replayable batch measurements](experiments/scan/linux-arm64.json). Existing v1 release policies and report schemas are unchanged.
+
 - Added the [ModelShield integration record](docs/phase-5-report.md), including the role-dependent rejection and the distinction between static audits and ARM64 gateway tests.
 - Added bilingual guides, a [disposable ELF demo](examples/quickstart.sh), report validation and a [chart based on measured samples](docs/media/timings.svg).
 - Added repository checks, Apache-2.0 licensing and third-party notices for new packages. The CLI version remains 0.5.0. Always distinguish source revisions and executable digests.

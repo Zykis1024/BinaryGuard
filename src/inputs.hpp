@@ -8,6 +8,9 @@ namespace binaryguard::detail {
 
 [[nodiscard]] nlohmann::json parse_json(Bytes bytes);
 
+// Shared evidence only. The v1 and standalone authorization policies stay separate.
+[[nodiscard]] Findings hardening(const Identity& id);
+
 struct Document {
     std::vector<std::byte> bytes;
     std::string digest;

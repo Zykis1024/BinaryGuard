@@ -1,0 +1,16 @@
+{
+  "schema": "binaryguard/scan-policy/v1",
+  "rules": {
+    "elf.pie": "error",
+    "elf.full_relro": "error",
+    "elf.nx_stack": "error",
+    "elf.no_search_path": "error",
+    "elf.dependencies": "error",
+    "elf.no_wx": "error"
+  },
+  "interpreters": {
+    "amd64": "/lib64/ld-linux-x86-64.so.2",
+    "arm64": "/lib/ld-linux-aarch64.so.1"
+  },
+  "allow": ["libc.so.6", "libgcc_s.so.1", "libstdc++.so.6"]
+}

@@ -8,7 +8,7 @@ PRIVATE = re.compile(rb"-----BEGIN [A-Z0-9 ]*PRIVATE KEY-----\s+[A-Za-z0-9+/=]{1
 HOME = re.compile(rb"(?i)(?<![a-z0-9_.-])(?:/Users[/]|/home[/]|[a-z]:[\\/]users[\\/]|/private/var/folders[/])[^/\\\s]+")
 SUFFIXES = (".key", ".pem", ".p12", ".pfx", ".jks", ".kdbx", ".gguf", ".safetensors",
             ".bin", ".mspkg", ".onnx", ".sqlite", ".sqlite3", ".log", ".kubeconfig",
-            ".tar", ".tgz", ".tar.gz", ".zip", ".dmp", ".core")
+            ".sarif", ".tar", ".tgz", ".tar.gz", ".zip", ".dmp", ".core")
 SENSITIVE = {"id_rsa", "id_ed25519", "kubeconfig", ".netrc", ".npmrc", ".env"}
 
 

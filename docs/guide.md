@@ -2,6 +2,8 @@
 
 [Overview](../README.md) · [中文命令参考](commands.zh-CN.md) · [Document map](README.md)
 
+For an independent executable, see [standalone scans and SARIF](phase-6-report.md). The ModelShield manifest and audit examples below retain the v1 contract.
+
 ## Build and test
 
 Use CMake 3.24+, Ninja, C++20, LLVM 18, OpenSSL 3+, nlohmann/json 3.11+ and Python 3.9+. On Ubuntu 24.04 install the [quickstart dependencies](../README.md#quickstart). On macOS install Xcode Command Line Tools and Homebrew, then run

@@ -3,6 +3,7 @@
 #include "binaryguard/identity.hpp"
 #include "binaryguard/policy.hpp"
 #include "binaryguard/version.hpp"
+#include "binaryguard/scan.hpp"
 
 #include <csignal>
 #include <exception>
@@ -11,6 +12,27 @@
 #include <string_view>
 
 namespace {
+binaryguard::ScanRequest scan_arguments(int argc, char** argv) {
+    binaryguard::ScanRequest request;
+    std::map<std::string_view, std::string*> options{
+        {"--policy", &request.policy}, {"--baseline-policy", &request.baseline_policy},
+        {"--baseline-file", &request.baseline_file}, {"--sarif", &request.sarif},
+        {"--source", &request.source}};
+    for (int i = 2; i < argc; ++i) {
+        const std::string_view arg = argv[i];
+        if (!arg.starts_with("-")) {
+            request.files.emplace_back(arg);
+            continue;
+        }
+        const auto it = options.find(arg);
+        if (it == options.end() || ++i == argc || !*argv[i] || std::string_view(argv[i]).starts_with("-"))
+            throw binaryguard::InputError("scan_arguments");
+        *it->second = argv[i];
+        options.erase(it);
+    }
+    return request;
+}
+
 binaryguard::AuditRequest arguments(char** argv) {
     binaryguard::AuditRequest request;
     std::map<std::string_view, std::string*> options{{"--manifest", &request.manifest},
@@ -33,7 +55,8 @@ int main(int argc, char** argv) {
     constexpr std::string_view usage =
         "Usage: binaryguard version [--json] | inspect FILE | verify --manifest PATH | check "
         "--manifest PATH --policy FILE | audit --manifest PATH --policy FILE --run-id HEX32 "
-        "--output NEW | --help\n";
+        "--output NEW | scan --policy FILE [--baseline-policy FILE | --baseline-file ELF] "
+        "[--sarif NEW --source REPO_PATH] ELF... | --help\n";
     const std::string_view command = argc > 1 ? argv[1] : "";
     try {
         if (argc == 2 && command == "--help") {
@@ -49,6 +72,14 @@ int main(int argc, char** argv) {
         } else if (argc == 6 && command == "check" && std::string_view(argv[2]) == "--manifest" &&
                    std::string_view(argv[4]) == "--policy") {
             const auto result = binaryguard::check_manifest(argv[3], argv[5]);
+            std::cout << result.json << '\n';
+            if (!std::cout.flush())
+                return 2;
+            return result.passed ? 0 : 1;
+        } else if (command == "scan") {
+            if (std::signal(SIGXFSZ, SIG_IGN) == SIG_ERR || std::signal(SIGPIPE, SIG_IGN) == SIG_ERR)
+                throw binaryguard::InputError("signal_setup");
+            const auto result = binaryguard::scan(scan_arguments(argc, argv));
             std::cout << result.json << '\n';
             if (!std::cout.flush())
                 return 2;

@@ -28,6 +28,7 @@ kubeconfig
 *.onnx
 /gitleaks*.json
 /reports/
+*.sarif
 /audit-raw/
 /dist/
 /artifacts/

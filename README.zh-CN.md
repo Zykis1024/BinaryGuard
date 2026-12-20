@@ -2,7 +2,9 @@
 
 [English](README.md) · **简体中文** · [快速体验](#快速体验) · [安全策略](#每个程序的五项检查) · [命令参考](docs/commands.zh-CN.md) · [性能实验](#审计耗时) · [文档索引](docs/README.md)
 
-**BinaryGuard** 是一款用 C++20 编写的 Linux 发布制品审计工具。它用 LLVM 18 静态读取 ModelShield 最终交付的两个 ELF 程序，核对文件身份，再按角色检查五项构建属性。整个审计过程不执行待检程序。
+**BinaryGuard** 用 C++20 和 LLVM 18 静态检查 Linux ELF 制品，全程不执行待检程序。[通用审计](docs/phase-6-report.md)可以比较构建版本和策略变更，单批最多检查 64 个程序并导出 SARIF。ModelShield v1 发布门禁单独核对两个程序的清单身份和五项角色规则。
+
+**接入自己的 CMake 项目**。准备好下方开发镜像后，运行 `sh examples/standalone/demo.sh --docker`。独立样例会展示新增依赖如何触发拒绝。另见 [GitHub Action](action.yml) 和[工作流示例](examples/standalone/github-actions.yml)。新命令 `scan` 需要从 main 构建，原预发布包不包含该命令。
 
 **同一个文件，换个发布位置就会被拒绝吗？** 会。推理服务允许依赖 `libm.so.6`，发布程序没有这项权限。打开[这份对照报告](experiments/phase-5/arm64/negative.json)，可以看到两个角色的 SHA-256 完全相同，只有发布端的依赖规则被拒绝。
 

@@ -4,6 +4,10 @@
 
 以下命令在仓库根目录执行。对外部制品运行前，先核验发布来源、清单、策略和审计工具。演示只编译仓库内的样例，生成的文件仅供静态检查。
 
+## 通用 ELF 审计
+
+Linux 运行 `sh examples/standalone/demo.sh`，macOS 准备好 Docker 开发镜像后加 `--docker`。通用入口支持单文件、批量、策略对照、构建对照和 SARIF。详见[独立 CMake 工程与 CI 接入](phase-6-report.md)。下面的双制品演示沿用 ModelShield v1 契约。
+
 ## 使用本仓样例
 
 按[运行工程](#运行工程)准备 Linux 工具链，执行 `sh examples/quickstart.sh`。macOS 可用下文的开发镜像执行 `sh examples/quickstart.sh --docker`。Linux 容器运行阶段断网，临时构建和样例随容器退出清理。

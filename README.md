@@ -2,7 +2,9 @@
 
 **English** · [简体中文](README.zh-CN.md) · [Run the demo](#quickstart) · [Policy](#five-checks-per-executable) · [CLI and reports](docs/guide.md) · [Measurements](#audit-time) · [All docs](docs/README.md)
 
-**BinaryGuard** is a C++20 command-line tool for checking the Linux executables in a ModelShield release. It reads the final ELF files with LLVM 18, matches them to a manifest and checks five build properties for each role. The inspected programs never run.
+**BinaryGuard** checks Linux ELF build products with C++20 and LLVM 18. It reads executable snapshots without running them. [Standalone checks](docs/phase-6-report.md) compare builds and policies, process up to 64 files and export SARIF. The ModelShield v1 release gate separately checks two manifest-bound executables and five rules per role.
+
+**Try your own CMake build.** Run `sh examples/standalone/demo.sh --docker` with the development image below, or use [the native Linux commands](docs/phase-6-report.md#run-the-independent-example). The [GitHub Action](action.yml) and [consumer workflow](examples/standalone/github-actions.yml) use the new `scan` command from main. The original pre-release predates it.
 
 **Can identical bytes pass one check and fail another?** Yes. The inference server may depend on `libm.so.6`. The publisher may not. The [paired example](experiments/phase-5/arm64/negative.json) shows the same SHA-256 in both roles and a single rejected rule.
 

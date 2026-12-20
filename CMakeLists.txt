@@ -37,7 +37,7 @@ if(BINARYGUARD_SANITIZE)
 endif()
 
 configure_file(cmake/version.hpp.in generated/binaryguard/version.hpp @ONLY)
-add_library(binaryguard_core STATIC src/core.cpp src/elf.cpp src/identity.cpp src/snapshot.cpp src/policy.cpp src/audit.cpp)
+add_library(binaryguard_core STATIC src/core.cpp src/elf.cpp src/identity.cpp src/snapshot.cpp src/policy.cpp src/audit.cpp src/scan.cpp)
 add_library(BinaryGuard::core ALIAS binaryguard_core)
 target_compile_features(binaryguard_core PUBLIC cxx_std_20)
 target_include_directories(binaryguard_core PUBLIC include "${CMAKE_CURRENT_BINARY_DIR}/generated")
@@ -77,8 +77,16 @@ if(BUILD_TESTING)
     "${CMAKE_CURRENT_SOURCE_DIR}/tests/limits.py" "$<TARGET_FILE:binaryguard>"
     "$<TARGET_FILE:audit_cycles>")
   set_tests_properties(audit.cycles PROPERTIES TIMEOUT 150)
+  add_test(NAME scan.evidence COMMAND "${Python3_EXECUTABLE}" -I
+    "${CMAKE_CURRENT_SOURCE_DIR}/tools/scan_benchmark.py" --replay
+    "${CMAKE_CURRENT_SOURCE_DIR}/experiments/scan/linux-arm64.json")
+  add_test(NAME scan.invalid COMMAND "${Python3_EXECUTABLE}" -I
+    "${CMAKE_CURRENT_SOURCE_DIR}/tests/scan.py" "$<TARGET_FILE:binaryguard>" invalid)
   set(identity_cases files)
   if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
+    add_test(NAME scan.linked COMMAND "${Python3_EXECUTABLE}" -I
+      "${CMAKE_CURRENT_SOURCE_DIR}/tests/scan.py" "$<TARGET_FILE:binaryguard>" linked)
+    set_tests_properties(scan.linked PROPERTIES TIMEOUT 120)
     list(APPEND identity_cases compare manifest malformed)
     add_test(NAME policy.linked COMMAND "${Python3_EXECUTABLE}" -I
       "${CMAKE_CURRENT_SOURCE_DIR}/tests/policy_matrix.py" "$<TARGET_FILE:binaryguard>" native)

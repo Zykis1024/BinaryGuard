@@ -1,0 +1,61 @@
+# Consumer example. Vendor a reviewed BinaryGuard revision in vendor/binaryguard.
+# Copy this project's CMakeLists.txt and reading.cpp to the consumer root.
+name: ELF release checks
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    outputs:
+      code: ${{ steps.scan.outputs.code }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Build the consumer
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y cmake ninja-build g++ libssl-dev llvm-18-dev nlohmann-json3-dev libzstd-dev zlib1g-dev
+          cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
+          cmake --build build --target reading
+      - uses: ./vendor/binaryguard
+        id: scan
+        with:
+          target: build/reading
+          source: CMakeLists.txt
+          policy: vendor/binaryguard/policies/standalone.json
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: "!cancelled() && steps.scan.outputs.directory != ''"
+        with:
+          name: standalone-sarif
+          path: ${{ steps.scan.outputs.directory }}/results.sarif
+          if-no-files-found: error
+          retention-days: 3
+
+  # Optional. Remove this job if Code Scanning is unavailable.
+  publish:
+    needs: check
+    if: >-
+      !cancelled() && github.event_name == 'push' && github.ref == 'refs/heads/main' &&
+      (needs.check.outputs.code == '0' || needs.check.outputs.code == '1')
+    runs-on: ubuntu-24.04
+    permissions:
+      actions: read
+      contents: read
+      security-events: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: standalone-sarif
+          path: ${{ runner.temp }}/sarif
+      - uses: github/codeql-action/upload-sarif@536ab0cf61cdc964bbc218ac93b5274e7c297b2c
+        with:
+          sarif_file: ${{ runner.temp }}/sarif/results.sarif
+          category: binaryguard-reading

@@ -1,0 +1,11 @@
+cmake_minimum_required(VERSION 3.24)
+project(Reading LANGUAGES CXX)
+# Independent Linux project. No BinaryGuard or ModelShield build dependencies.
+foreach(target IN ITEMS reading calibrated)
+  add_executable(${target} reading.cpp)
+  target_compile_features(${target} PRIVATE cxx_std_17)
+  target_compile_options(${target} PRIVATE -fPIE)
+  target_link_options(${target} PRIVATE -pie -Wl,--build-id=sha1,-z,relro,-z,now,-z,noexecstack)
+endforeach()
+target_compile_definitions(calibrated PRIVATE USE_CALIBRATION)
+target_link_libraries(calibrated PRIVATE m)
