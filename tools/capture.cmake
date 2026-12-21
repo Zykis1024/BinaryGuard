@@ -1,0 +1,10 @@
+# Apply only to selected targets after add_subdirectory calls.
+function(bg_save_ir)
+    foreach(name IN LISTS BG_TARGETS)
+        if(NOT TARGET "${name}")
+            message(FATAL_ERROR "Missing audit target")
+        endif()
+        target_compile_options("${name}" PRIVATE -save-temps=obj)
+    endforeach()
+endfunction()
+cmake_language(DEFER CALL bg_save_ir)

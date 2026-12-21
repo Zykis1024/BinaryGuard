@@ -79,3 +79,28 @@ unit cannot be hidden by a later optimization. Hashes bind the plugin,
 LLVM tools and IR inputs. This is an additional IR experiment, with no
 claim that a native linker actually used LTO. Use only a trusted checkout
 in an isolated build environment.
+
+## Collect a CMake build
+
+With CMake 3.28, Ninja, Clang/LLVM 18 and the release plugin, use
+`python3 -I tools/cmake_evidence.py SOURCE NEW_BUILD lib app -DBUILD_TESTING=OFF`.
+List the static/shared libraries and **one** executable in the program.
+Use normal project-owned C/C++ sources with distinct stems per object
+directory. Generated sources, missing bitcode, ambiguous mappings and reuse
+of an old build directory fail collection. Supply reviewed boolean project
+options only. This configures a dedicated Release build with strong stack
+protection and saved intermediates. It measures that build's policy.
+
+The collector joins CMake's File API codemodel-v2 to compile_commands by
+target and source. It verifies the object path against the recorded
+argument and binds the source, command, object, bitcode, final library
+or executable, Ninja graph and tool digests. It never replays a command
+from JSON. Full command hashes depend on build paths. Compare product
+digests separately across clean builds. The test repeats a mixed C/C++
+build and rejects stale folders, changed inventory and missing intermediates.
+
+Only use trusted, immutable sources and an isolated toolchain. CMake and
+Ninja execute project code. Treat the compiler, build host, external
+libraries and project scripts as trusted. This does not prove native LTO,
+header provenance or inclusion of every library member in the executable.
+Explicitly review the target list and dependencies for omissions.

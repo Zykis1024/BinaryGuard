@@ -65,6 +65,7 @@ jobs:
         run: |
           python3 -I tests/build_chain.py
           python3 -I tests/modules.py
+          python3 -I tests/cmake_evidence.py
       - name: Verify installed CLI
         if: matrix.preset == 'release'
         run: |
