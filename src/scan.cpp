@@ -30,18 +30,12 @@ void require(bool ok, const char* code) {
         throw InputError(code);
 }
 
-bool safe_name(std::string_view name) {
-    constexpr auto chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_+.-";
-    return !name.empty() && name.size() <= 255 && !name.starts_with('.') &&
-           name.find_first_not_of(chars) == std::string_view::npos;
-}
-
 bool relative_uri(std::string_view path) {
     if (path.empty() || path.size() > 1024 || path.ends_with('/'))
         return false;
     for (;;) {
         const auto end = path.find('/');
-        if (!safe_name(path.substr(0, end)))
+        if (!detail::safe_name(path.substr(0, end)))
             return false;
         if (end == path.npos)
             return true;
@@ -84,7 +78,7 @@ Profile profile(const Path& file) {
         require(allow.is_array() && allow.size() <= 256, "scan_allow");
         for (const auto& item : allow) {
             const auto name = item.get<std::string>();
-            require(safe_name(name) && p.allowed.insert(name).second, "scan_library");
+            require(detail::safe_name(name) && p.allowed.insert(name).second, "scan_library");
         }
         return p;
     } catch (const Json::exception&) {
@@ -235,7 +229,7 @@ CheckResult scan(const ScanRequest& req) {
     std::map<std::string, Path> files;
     for (const auto& path : req.files) {
         const auto name = Path(path).filename().string();
-        require(safe_name(name) && files.emplace(name, path).second, "scan_label");
+        require(detail::safe_name(name) && files.emplace(name, path).second, "scan_label");
     }
     unsigned errors = 0, warnings = 0;
     auto& rows = report["artifacts"];

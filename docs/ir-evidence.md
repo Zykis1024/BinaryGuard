@@ -34,3 +34,29 @@ describe requested compiler policy at one point in the pipeline. Final
 machine code can differ through optimization, linking and function-specific
 instrumentation decisions. Retain the ELF checks and bind both sets of
 evidence to the same CI build before using them together.
+
+## Rebuilding a chain on Linux
+
+With Python 3.11+, clang-18, opt-18 and the release preset installed, use
+
+```sh
+receipt=$(python3 -I tools/build_chain.py build/fresh-bundle)
+python3 -I tools/build_chain.py build/fresh-bundle --replay "$receipt"
+python3 -I tests/build_chain.py
+```
+
+Retain the first digest separately in trusted CI. The private output directory
+must be new. Clang emits bitcode once from the two owned inputs. After the
+pass accepts both definitions, Clang consumes that bitcode to produce the
+object that goes to the PIE link. Identity, ABI and standalone policy results
+must agree on the output digest. The executable loses its execute bits.
+Replay starts with the trusted checkout, recompiles in a new directory and
+compares every listed file plus the complete receipt. It never follows
+commands from the receipt. The tests include altered intermediate files,
+a modified receipt, a missing IR protection and lazy binding.
+
+Expect exact equality only in the same isolated toolchain environment.
+The tool hashes five executables/modules and records driver flags, but
+system libraries, compiler subprocesses and the host remain trusted inputs.
+This demonstration neither signs receipts nor attributes every linked
+function to the inspected translation unit. No release decision consumes it.

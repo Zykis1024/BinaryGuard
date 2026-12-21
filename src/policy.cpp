@@ -36,12 +36,6 @@ Names names(const Json& values) {
     return result;
 }
 
-bool basename(std::string_view name) {
-    constexpr auto chars = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789._+-";
-    return !name.empty() && name.size() <= 255 && !name.starts_with('.') &&
-           name.find_first_not_of(chars) == std::string_view::npos;
-}
-
 const Segment* unique_segment(const Identity& id, std::uint32_t type) {
     const Segment* found = nullptr;
     for (const auto& segment : id.segments) {
@@ -136,7 +130,7 @@ Policy Policy::parse(Bytes bytes) {
         fields(loaders, arches);
         for (const auto& arch : arches) {
             const auto loader = loaders.at(arch).get<std::string>();
-            require(basename(loader), "policy_loader");
+            require(detail::safe_name(loader), "policy_loader");
             result.loaders_.emplace(arch, loader);
         }
         require(result.loaders_.at("arm64") != result.loaders_.at("amd64"), "policy_loader");
@@ -151,7 +145,7 @@ Policy Policy::parse(Bytes bytes) {
             for (const auto& lib : names(spec.at("additional")))
                 require(allowed.insert(lib).second, "policy_duplicate");
             for (const auto& lib : allowed)
-                require(basename(lib) && lib != result.loaders_.at("arm64") &&
+                require(detail::safe_name(lib) && lib != result.loaders_.at("arm64") &&
                             lib != result.loaders_.at("amd64"),
                         "policy_library");
             result.allowed_.emplace(path, std::move(allowed));
