@@ -62,7 +62,10 @@ jobs:
         run: python3 -I tests/documentation.py --demo
       - name: Independently replay IR, object, linker and scanner evidence
         if: matrix.preset == 'release'
-        run: python3 -I tests/build_chain.py
+        run: |
+          python3 -I tests/build_chain.py
+          python3 -I tests/modules.py
+          python3 -I tests/cmake_evidence.py
       - name: Verify installed CLI
         if: matrix.preset == 'release'
         run: |

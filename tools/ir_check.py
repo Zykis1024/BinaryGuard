@@ -10,10 +10,10 @@ FIELDS = {"definitions", "required", "strong", "basic", "unspecified",
           "address_sanitizer", "frame_pointer_all"}
 
 
-def assess(opt, plugin, source):
+def assess(opt, plugin, source, *, limit=16 << 20):
     with source.open("rb") as stream:
-        snapshot = stream.read((16 << 20) + 1)
-    if not 0 < len(snapshot) <= 16 << 20:
+        snapshot = stream.read(limit + 1)
+    if not 0 < len(snapshot) <= limit:
         raise ValueError("invalid IR size")
     result = subprocess.run([opt, "-load-pass-plugin", plugin, "-passes=binaryguard-evidence",
                              "-disable-output", "-"], input=snapshot, capture_output=True, timeout=30)
