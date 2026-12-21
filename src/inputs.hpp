@@ -3,8 +3,15 @@
 #include "binaryguard/policy.hpp"
 #include "snapshot.hpp"
 #include <nlohmann/json_fwd.hpp>
+#include <string_view>
 
 namespace binaryguard::detail {
+
+[[nodiscard]] inline bool safe_name(std::string_view name) {
+    constexpr auto chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_+.-";
+    return !name.empty() && name.size() <= 255 && !name.starts_with('.') &&
+           name.find_first_not_of(chars) == std::string_view::npos;
+}
 
 [[nodiscard]] nlohmann::json parse_json(Bytes bytes);
 
