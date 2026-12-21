@@ -1,23 +1,23 @@
 ![BinaryGuard · Static ELF audits for Linux releases](docs/media/binaryguard.svg)
 
-**English** · [简体中文](README.zh-CN.md) · [Run the demo](#quickstart) · [Policy](#five-checks-per-executable) · [CLI and reports](docs/guide.md) · [Measurements](#audit-time) · [All docs](docs/README.md)
+<div align="center">
+
+[简体中文](README.zh-CN.md)　**English**　 · 　**[Quickstart](#quickstart)**　 · 　[Use in CI](#use-in-ci)　 · 　[Timings](#audit-time)　 · 　[Docs](docs/README.md)　 [![CI](https://github.com/Zykis1024/BinaryGuard/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Zykis1024/BinaryGuard/actions/workflows/ci.yml)
+
+</div>
 
 **BinaryGuard** checks Linux executables with C++20 and LLVM 18. Audit an existing ELF without running it, or follow a trusted CMake build from individual translation units to the final artifact.
 
-| Starting point | Entry point | Question |
-| --- | --- | --- |
-| One ELF or a batch | [`scan` and SARIF](docs/phase-6-report.md) · [`abi`](docs/linux-abi.md) | Do dependencies, hardening and load layout meet policy? |
-| A release manifest and two executables | [Run the demo](#quickstart) · [v1 report](contracts/v1/report.schema.json) | Do both files match the manifest and their assigned roles? |
-| A CMake project you maintain | [Check translation units](#from-compilation-to-linking) | Which unit lacks stack protection? Which attributes survive optimization? |
+## Same ELF, different verdicts
 
-**Can identical bytes pass one check and fail another?** Yes. The inference server may depend on `libm.so.6`. The publisher may not. The [paired example](experiments/phase-5/arm64/negative.json) shows the same SHA-256 in both roles and a single rejected rule.
+Put the same bytes in two release slots. The server may depend on `libm.so.6`. The publishing CLI may not. Compare the matching hashes and the one rejection in the [ARM64 report](experiments/phase-5/arm64/negative.json).
 
 | Program | SHA-256 prefix | Dependency rule | Other four rules |
 | --- | --- | --- | --- |
 | `bin/modelshield-cli` | `2f7c57bf1cec` | **reject** | pass |
 | `bin/modelshield-server` | `2f7c57bf1cec` | **pass** | pass |
 
-[v0.5.0 pre-release](https://github.com/Zykis1024/BinaryGuard/releases/tag/v0.5.0) · [Linux CI](https://github.com/Zykis1024/BinaryGuard/actions/workflows/ci.yml) · [Changelog](CHANGELOG.md) · [Release notes](docs/release/README.md) · [Apache-2.0](LICENSE) · [Security policy](SECURITY.md)
+[Five policy checks](#five-checks-per-executable)　 · 　[CLI and reports](docs/guide.md)　 · 　[GitHub Actions workflow](examples/standalone/github-actions.yml)
 
 ## Quickstart
 
@@ -30,6 +30,9 @@ docker build -t binaryguard-dev:llvm18 - < Dockerfile
 sh examples/quickstart.sh --docker
 ```
 
+<details>
+<summary><strong>Run natively on Ubuntu 24.04</strong></summary>
+
 **Native Ubuntu 24.04** — use the system compiler and GNU binutils.
 
 ```sh
@@ -37,6 +40,8 @@ sudo apt-get update
 sudo apt-get install -y binutils cmake g++ python3 libssl-dev llvm-18-dev ninja-build nlohmann-json3-dev libzstd-dev zlib1g-dev
 sh examples/quickstart.sh
 ```
+
+</details>
 
 The [demo](examples/audit_demo.py) checks all three exit codes and validates a fresh report for each case. The last two cases are intentional. The script succeeds only when all expectations hold.
 
@@ -48,6 +53,12 @@ OK      3 fresh v1 reports verified
 ```
 
 [Keep and inspect the reports](docs/guide.md#keep-the-demo-reports) · [Build on macOS](docs/guide.md#build-and-test) · [Verify archived results with Python](#audit-time)
+
+| Starting point | Entry point | Question |
+| --- | --- | --- |
+| One ELF or a batch | [`scan` and SARIF](docs/phase-6-report.md) · [`abi`](docs/linux-abi.md) | Do dependencies, hardening and load layout meet policy? |
+| A release manifest and two executables | [Run the demo](#quickstart) · [v1 report](contracts/v1/report.schema.json) | Do both files match the manifest and their assigned roles? |
+| A CMake project you maintain | [Check translation units](#from-compilation-to-linking) | Which unit lacks stack protection? Which attributes survive optimization? |
 
 ## How the audit works
 
@@ -95,7 +106,9 @@ CMake and Ninja run project code. Collect evidence only from trusted sources. Th
 
 ### Use in CI
 
-- Build from `main` for `scan`. With the Docker image above, run `sh examples/standalone/demo.sh --docker` to see how one added dependency changes a decision. [GitHub Action](action.yml) · [Example workflow](examples/standalone/github-actions.yml)
+The [composite action](action.yml) scans a Linux executable and writes JSON and SARIF. The [consumer workflow](examples/standalone/github-actions.yml) uses a reviewed copy in `vendor/binaryguard`. Pull requests run with read-only permissions. Only pushes to `main` can upload SARIF to code scanning.
+
+- Build from `main` for `scan`. With the Docker image above, run `sh examples/standalone/demo.sh --docker` to see how one added dependency changes a decision.
 - [Batch scans](docs/scan-budget.md) accept up to 64 targets, with a 128 MiB per-file limit and a 512 MiB aggregate read budget.
 - The [64-case compiler matrix](docs/compiler-matrix.md) varies GCC and Clang, architecture, optimization, binding and stripping. It cross-checks GNU readelf and sha256sum.
 
@@ -122,4 +135,14 @@ python3 -I tests/joint_record.py
 
 The [original joint acceptance record](docs/phase-5-report.md) covers static checks on [AMD64](experiments/phase-5/amd64/receipt.json) and [ARM64](experiments/phase-5/arm64/receipt.json). The 60 paired inference requests ran on ARM64 only. A new candidate needs a new audit.
 
+[v0.5.0 pre-release](https://github.com/Zykis1024/BinaryGuard/releases/tag/v0.5.0) · [Changelog](CHANGELOG.md) · [Release notes](docs/release/README.md) · [Apache-2.0](LICENSE) · [Security policy](SECURITY.md)
+
 [Contributing](CONTRIBUTING.md) · [Code of conduct](CODE_OF_CONDUCT.md) · [Third-party software](THIRD_PARTY.md) · [Privacy review](docs/release/privacy.md) · [Roadmap](ROADMAP.md)
+
+---
+
+<div align="center">
+
+[01 Gateway](https://github.com/Zykis1024/SecureLLM-Infra-Lab/blob/main/README.en.md)　 / 　[02 Model runtime](https://github.com/Zykis1024/ModelShield-CPP)　 / 　**03 Build audit**
+
+</div>

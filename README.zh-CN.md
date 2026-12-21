@@ -1,23 +1,23 @@
 ![BinaryGuard · Linux 发布制品的 ELF 静态审计工具](docs/media/binaryguard.svg)
 
-[English](README.md) · **简体中文** · [快速体验](#快速体验) · [安全策略](#每个程序的五项检查) · [命令参考](docs/commands.zh-CN.md) · [性能实验](#审计耗时) · [文档索引](docs/README.md)
+<div align="center">
+
+**中文**　[English](README.md)　 · 　**[快速体验](#快速体验)**　 · 　[接入 CI](#接入-ci)　 · 　[审计耗时](#审计耗时)　 · 　[文档](docs/README.md)　 [![CI](https://github.com/Zykis1024/BinaryGuard/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Zykis1024/BinaryGuard/actions/workflows/ci.yml)
+
+</div>
 
 **BinaryGuard** 用 C++20 和 LLVM 18 检查 Linux 程序。可以直接读取 ELF 快照，也可以从可信的 CMake 工程追踪到最终制品。静态审计不会运行待检程序。
 
-| 手头有什么 | 从哪里开始 | 能回答的问题 |
-| --- | --- | --- |
-| 一个或一批 ELF | [`scan` 与 SARIF](docs/phase-6-report.md) · [`abi`](docs/linux-abi.md) | 依赖、加固和加载布局是否符合策略？ |
-| 发布清单和两个程序 | [运行演示](#快速体验) · [v1 报告](contracts/v1/report.schema.json) | 文件身份和各自的角色限制都满足吗？ |
-| 自有 CMake 项目 | [多编译单元检查](#从编译到链接) | 哪个编译单元缺少栈保护？优化后还能观察到哪些属性？ |
+## 同一份 ELF，为什么只有一项检查失败？
 
-**同一个文件，换个发布位置就会被拒绝吗？** 会。推理服务允许依赖 `libm.so.6`，发布程序没有这项权限。打开[这份对照报告](experiments/phase-5/arm64/negative.json)，可以看到两个角色的 SHA-256 完全相同，只有发布端的依赖规则被拒绝。
+把同一个文件分别放在推理服务和发布工具的位置。两份文件的 SHA-256 相同，但只有推理服务允许依赖 `libm.so.6`。[查看 ARM64 审计报告](experiments/phase-5/arm64/negative.json)
 
 | 程序 | SHA-256 前缀 | 依赖规则 | 其余四项 |
 | --- | --- | --- | --- |
 | `bin/modelshield-cli` | `2f7c57bf1cec` | **reject** | pass |
 | `bin/modelshield-server` | `2f7c57bf1cec` | **pass** | pass |
 
-[v0.5.0 预发布版](https://github.com/Zykis1024/BinaryGuard/releases/tag/v0.5.0) · [Linux CI](https://github.com/Zykis1024/BinaryGuard/actions/workflows/ci.yml) · [版本记录](CHANGELOG.md) · [交付说明](docs/release/README.md) · [Apache-2.0](LICENSE) · [安全反馈](SECURITY.md)
+[五项规则](#每个程序的五项检查)　 · 　[命令参考](docs/commands.zh-CN.md)　 · 　[GitHub Actions 示例](examples/standalone/github-actions.yml)
 
 ## 快速体验
 
@@ -30,6 +30,9 @@ docker build -t binaryguard-dev:llvm18 - < Dockerfile
 sh examples/quickstart.sh --docker
 ```
 
+<details>
+<summary><strong>直接在 Ubuntu 24.04 上运行</strong></summary>
+
 **Ubuntu 24.04 原生运行**　使用系统编译器与 GNU binutils。
 
 ```sh
@@ -37,6 +40,8 @@ sudo apt-get update
 sudo apt-get install -y binutils cmake g++ python3 libssl-dev llvm-18-dev ninja-build nlohmann-json3-dev libzstd-dev zlib1g-dev
 sh examples/quickstart.sh
 ```
+
+</details>
 
 [演示脚本](examples/audit_demo.py)逐项核对进程退出码与本次生成的报告。后两种结果都是预期行为。三组结果全部符合预期时，脚本才会成功退出。
 
@@ -48,6 +53,12 @@ OK      3 fresh v1 reports verified
 ```
 
 [保留并检查报告](docs/commands.zh-CN.md#使用本仓样例) · [macOS 原生构建](docs/commands.zh-CN.md#运行工程) · [只用 Python 复算](#审计耗时)
+
+| 手头有什么 | 从哪里开始 | 能回答的问题 |
+| --- | --- | --- |
+| 一个或一批 ELF | [`scan` 与 SARIF](docs/phase-6-report.md) · [`abi`](docs/linux-abi.md) | 依赖、加固和加载布局是否符合策略？ |
+| 发布清单和两个程序 | [运行演示](#快速体验) · [v1 报告](contracts/v1/report.schema.json) | 文件身份和各自的角色限制都满足吗？ |
+| 自有 CMake 项目 | [多编译单元检查](#从编译到链接) | 哪个编译单元缺少栈保护？优化后还能观察到哪些属性？ |
 
 ## 审计流程
 
@@ -95,7 +106,9 @@ CMake 和 Ninja 会执行项目的构建逻辑，仅对可信源码启用采集�
 
 ### 接入 CI
 
-- 从 `main` 构建以使用 `scan`。准备好上方镜像后，运行 `sh examples/standalone/demo.sh --docker` 观察新增依赖如何影响判定。[GitHub Action](action.yml) · [工作流示例](examples/standalone/github-actions.yml)
+[组合式 Action](action.yml) 会扫描一个 Linux 可执行文件并输出 JSON 和 SARIF。[示例工作流](examples/standalone/github-actions.yml)把审查过的 BinaryGuard 版本放在 `vendor/binaryguard`，在 PR 中只读检查，仅在推送到 `main` 时尝试上传 SARIF。
+
+- 从 `main` 构建以使用 `scan`。准备好上方镜像后，运行 `sh examples/standalone/demo.sh --docker` 观察新增依赖如何影响判定。
 - [批量审计](docs/scan-budget.md)最多处理 64 个目标，单文件上限 128 MiB，整批读取上限 512 MiB。
 - [64 种编译组合](docs/compiler-matrix.md)覆盖 GCC、Clang、架构、优化级别、绑定方式和符号剥离。使用 GNU readelf 和 sha256sum 交叉核对。
 
@@ -122,4 +135,14 @@ python3 -I tests/joint_record.py
 
 [历史三仓联合验收](docs/phase-5-report.md)覆盖 [AMD64](experiments/phase-5/amd64/receipt.json) 和 [ARM64](experiments/phase-5/arm64/receipt.json) 两套历史制品的静态审计，60 组真实配对请求仅在 ARM64 运行。新候选包需要重新审计。
 
+[v0.5.0 预发布版](https://github.com/Zykis1024/BinaryGuard/releases/tag/v0.5.0) · [版本记录](CHANGELOG.md) · [交付说明](docs/release/README.md) · [Apache-2.0](LICENSE) · [安全反馈](SECURITY.md)
+
 [贡献指南](CONTRIBUTING.md) · [社区准则](CODE_OF_CONDUCT.md) · [第三方组件](THIRD_PARTY.md) · [公开前审查](docs/release/privacy.md) · [开发路线](ROADMAP.md)
+
+---
+
+<div align="center">
+
+[01 安全网关](https://github.com/Zykis1024/SecureLLM-Infra-Lab)　 / 　[02 模型加载](https://github.com/Zykis1024/ModelShield-CPP/blob/main/README.zh-CN.md)　 / 　**03 制品审计**
+
+</div>
