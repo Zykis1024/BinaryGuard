@@ -2,9 +2,13 @@
 
 [English](README.md) · **简体中文** · [快速体验](#快速体验) · [安全策略](#每个程序的五项检查) · [命令参考](docs/commands.zh-CN.md) · [性能实验](#审计耗时) · [文档索引](docs/README.md)
 
-**BinaryGuard** 用 C++20 和 LLVM 18 静态检查 Linux ELF 制品，全程不执行待检程序。[通用审计](docs/phase-6-report.md)可以比较构建版本和策略变更，单批最多检查 64 个程序并导出 SARIF。ModelShield v1 发布门禁单独核对两个程序的清单身份和五项角色规则。
+**BinaryGuard** 用 C++20 和 LLVM 18 检查 Linux 程序。可以直接读取 ELF 快照，也可以从可信的 CMake 工程追踪到最终制品。静态审计不会运行待检程序。
 
-**接入自己的 CMake 项目**。准备好下方开发镜像后，运行 `sh examples/standalone/demo.sh --docker`。独立样例会展示新增依赖如何触发拒绝。另见 [GitHub Action](action.yml) 和[工作流示例](examples/standalone/github-actions.yml)。新命令 `scan` 需要从 main 构建，原预发布包不包含该命令。
+| 手头有什么 | 从哪里开始 | 能回答的问题 |
+| --- | --- | --- |
+| 一个或一批 ELF | [`scan` 与 SARIF](docs/phase-6-report.md) · [`abi`](docs/linux-abi.md) | 依赖、加固和加载布局是否符合策略？ |
+| 发布清单和两个程序 | [运行演示](#快速体验) · [v1 报告](contracts/v1/report.schema.json) | 文件身份和各自的角色限制都满足吗？ |
+| 自有 CMake 项目 | [多编译单元检查](#从编译到链接) | 哪个编译单元缺少栈保护？优化后还能观察到哪些属性？ |
 
 **同一个文件，换个发布位置就会被拒绝吗？** 会。推理服务允许依赖 `libm.so.6`，发布程序没有这项权限。打开[这份对照报告](experiments/phase-5/arm64/negative.json)，可以看到两个角色的 SHA-256 完全相同，只有发布端的依赖规则被拒绝。
 
@@ -52,6 +56,8 @@ OK      3 fresh v1 reports verified
 | 命令 | 结果 |
 | --- | --- |
 | `inspect` | 读取单个 ELF，输出程序头、解释器、Build ID、动态依赖和 SHA-256。 |
+| `abi` | 针对 4 KiB 页布局检查入口、加载段和内存权限等七项约束。 |
+| `scan` | 按独立策略执行批量检查，支持构建差异比较和 SARIF 导出。 |
 | `verify` | 核对两个程序是否与交付清单匹配。身份核验与解析使用同一份字节快照。 |
 | `check` | 在标准输出中解释每项规则。任一文件身份不符，整次检查在策略计算前停止。 |
 | `audit` | 在新路径写入包含运行号、时间和输入摘要的 [v1 报告](contracts/v1/report.schema.json)。 |
@@ -69,6 +75,31 @@ OK      3 fresh v1 reports verified
 | 动态依赖 | 解释器与架构匹配，所有直接依赖都在对应角色的白名单内。 |
 
 当前清单固定两个程序路径与角色。审计范围为 Linux AMD64 和 ARM64 的小端动态链接 ELF64。静态检查无法证明构建来源、运行时内存权限或程序没有漏洞。[支持范围与限制](docs/phase-1-report.md)
+
+## 从编译到链接
+
+在上方 Ubuntu 24.04 原生环境中继续。测试会构建一个小型 C/C++ 工程，比较两次全新构建的产物，并检查位码缺失、重复定义和栈保护缺失的情况。
+
+```sh
+sudo apt-get install -y clang-18
+./tools/check.sh release
+python3 -I tests/modules.py
+python3 -I tests/cmake_evidence.py
+```
+
+1. [采集器](tools/cmake_evidence.py)按目标和源文件关联 CMake File API 与编译数据库，记录命令、位码、目标文件、库和可执行文件的摘要。
+2. [LLVM 插件](ir/evidence.cpp)统计函数属性。[分析器](tools/modules.py)分别检查编译单元、链接结果和 O2 优化结果，保留原始不合格单元的编号。
+3. [ModelShield 联合审计](https://github.com/Zykis1024/ModelShield-CPP/blob/main/docs/build-audit.md)分别构建发布工具和推理服务，再对两个 ELF 核对 ABI 与加固策略。
+
+CMake 和 Ninja 会执行项目的构建逻辑，仅对可信源码启用采集。独立 IR 分析无法证明原生链接器使用了 LTO。[证据格式与边界](docs/ir-evidence.md)
+
+### 接入 CI
+
+- 从 `main` 构建以使用 `scan`。准备好上方镜像后，运行 `sh examples/standalone/demo.sh --docker` 观察新增依赖如何影响判定。[GitHub Action](action.yml) · [工作流示例](examples/standalone/github-actions.yml)
+- [批量审计](docs/scan-budget.md)最多处理 64 个目标，单文件上限 128 MiB，整批读取上限 512 MiB。
+- [64 种编译组合](docs/compiler-matrix.md)覆盖 GCC、Clang、架构、优化级别、绑定方式和符号剥离。使用 GNU readelf 和 sha256sum 交叉核对。
+
+**读源码**　从 [CLI](app/main.cpp) 跟到[文件快照](src/snapshot.cpp)、[ELF 解析](src/elf.cpp)和[角色策略](src/policy.cpp)。回到开头的示例，找出同一份文件出现两种判定的原因。
 
 ## 审计耗时
 
@@ -89,6 +120,6 @@ python3 -I tests/joint_record.py
 
 [ModelShield-CPP](https://github.com/Zykis1024/ModelShield-CPP) 提供最终 CLI、服务与交付清单。它的发布门禁把 BinaryGuard 报告与镜像及测试证据一起核验。[SecureLLM-Infra-Lab](https://github.com/Zykis1024/SecureLLM-Infra-Lab) 在运行时接收并转发请求。BinaryGuard 只参与交付检查，不接触模型权重、密钥或用户流量。
 
-[三仓联合验收](docs/phase-5-report.md)覆盖 [AMD64](experiments/phase-5/amd64/receipt.json) 和 [ARM64](experiments/phase-5/arm64/receipt.json) 两套历史制品的静态审计，60 组真实配对请求仅在 ARM64 运行。新候选包需要重新审计。
+[历史三仓联合验收](docs/phase-5-report.md)覆盖 [AMD64](experiments/phase-5/amd64/receipt.json) 和 [ARM64](experiments/phase-5/arm64/receipt.json) 两套历史制品的静态审计，60 组真实配对请求仅在 ARM64 运行。新候选包需要重新审计。
 
 [贡献指南](CONTRIBUTING.md) · [社区准则](CODE_OF_CONDUCT.md) · [第三方组件](THIRD_PARTY.md) · [公开前审查](docs/release/privacy.md) · [开发路线](ROADMAP.md)

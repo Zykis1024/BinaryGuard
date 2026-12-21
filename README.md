@@ -2,9 +2,13 @@
 
 **English** · [简体中文](README.zh-CN.md) · [Run the demo](#quickstart) · [Policy](#five-checks-per-executable) · [CLI and reports](docs/guide.md) · [Measurements](#audit-time) · [All docs](docs/README.md)
 
-**BinaryGuard** checks Linux ELF build products with C++20 and LLVM 18. It reads executable snapshots without running them. [Standalone checks](docs/phase-6-report.md) compare builds and policies, process up to 64 files and export SARIF. The ModelShield v1 release gate separately checks two manifest-bound executables and five rules per role.
+**BinaryGuard** checks Linux executables with C++20 and LLVM 18. Audit an existing ELF without running it, or follow a trusted CMake build from individual translation units to the final artifact.
 
-**Try your own CMake build.** Run `sh examples/standalone/demo.sh --docker` with the development image below, or use [the native Linux commands](docs/phase-6-report.md#run-the-independent-example). The [GitHub Action](action.yml) and [consumer workflow](examples/standalone/github-actions.yml) use the new `scan` command from main. The original pre-release predates it.
+| Starting point | Entry point | Question |
+| --- | --- | --- |
+| One ELF or a batch | [`scan` and SARIF](docs/phase-6-report.md) · [`abi`](docs/linux-abi.md) | Do dependencies, hardening and load layout meet policy? |
+| A release manifest and two executables | [Run the demo](#quickstart) · [v1 report](contracts/v1/report.schema.json) | Do both files match the manifest and their assigned roles? |
+| A CMake project you maintain | [Check translation units](#from-compilation-to-linking) | Which unit lacks stack protection? Which attributes survive optimization? |
 
 **Can identical bytes pass one check and fail another?** Yes. The inference server may depend on `libm.so.6`. The publisher may not. The [paired example](experiments/phase-5/arm64/negative.json) shows the same SHA-256 in both roles and a single rejected rule.
 
@@ -52,6 +56,8 @@ OK      3 fresh v1 reports verified
 | Command | Result |
 | --- | --- |
 | `inspect` | Read one ELF and print its headers, interpreter, Build ID, dependencies and SHA-256. |
+| `abi` | Check seven layout conditions including the entry point, segments and permissions for a 4 KiB page profile. |
+| `scan` | Apply standalone policy to a batch, compare builds or policies and export SARIF. |
 | `verify` | Match both programs to the declared identities using the same byte snapshots used for parsing. |
 | `check` | Explain each rule on stdout. A file mismatch stops the check before policy evaluation. |
 | `audit` | Write a [v1 report](contracts/v1/report.schema.json) to a fresh path with a run ID, timestamp and input digests. |
@@ -69,6 +75,31 @@ OK      3 fresh v1 reports verified
 | Dependencies | Architecture-specific loader and an allowlist of direct libraries for each role. |
 
 The current manifest fixes two paths and roles. Targets are dynamically linked little-endian ELF64 files for Linux AMD64 or ARM64. The tool checks file properties. It cannot establish build provenance, inspect runtime memory permissions or prove the absence of vulnerabilities. [Scope and limits](docs/guide.md#scope-and-limits)
+
+## From compilation to linking
+
+Continue on the native Ubuntu 24.04 setup above. The tests compare two clean builds of a mixed C/C++ project and exercise missing bitcode, duplicate definitions and absent stack protection.
+
+```sh
+sudo apt-get install -y clang-18
+./tools/check.sh release
+python3 -I tests/modules.py
+python3 -I tests/cmake_evidence.py
+```
+
+1. The [collector](tools/cmake_evidence.py) joins the CMake File API to the compilation database by target and source. It records digests for commands, bitcode, objects, libraries and executables.
+2. The [LLVM pass](ir/evidence.cpp) counts function attributes. The [analyzer](tools/modules.py) checks each unit, the linked module and O2 output separately. It retains the indices of failing inputs.
+3. The [ModelShield integration](https://github.com/Zykis1024/ModelShield-CPP/blob/main/docs/build-audit.md) builds the publisher and server separately, then checks ABI layout and hardening on both ELF files.
+
+CMake and Ninja run project code. Collect evidence only from trusted sources. The separate IR experiment cannot prove the native linker used LTO. [Evidence format and limits](docs/ir-evidence.md)
+
+### Use in CI
+
+- Build from `main` for `scan`. With the Docker image above, run `sh examples/standalone/demo.sh --docker` to see how one added dependency changes a decision. [GitHub Action](action.yml) · [Example workflow](examples/standalone/github-actions.yml)
+- [Batch scans](docs/scan-budget.md) accept up to 64 targets, with a 128 MiB per-file limit and a 512 MiB aggregate read budget.
+- The [64-case compiler matrix](docs/compiler-matrix.md) varies GCC and Clang, architecture, optimization, binding and stripping. It cross-checks GNU readelf and sha256sum.
+
+**Read the code.** Follow the [CLI](app/main.cpp) through [file snapshots](src/snapshot.cpp), [ELF parsing](src/elf.cpp) and [role policy](src/policy.cpp). Find the decision that explains the two outcomes at the top of this page.
 
 ## Audit time
 
@@ -89,6 +120,6 @@ python3 -I tests/joint_record.py
 
 [ModelShield-CPP](https://github.com/Zykis1024/ModelShield-CPP) supplies the final CLI, server and manifest. Its release gate verifies BinaryGuard's report alongside image and test evidence. The [SecureLLM-Infra-Lab gateway](https://github.com/Zykis1024/SecureLLM-Infra-Lab) handles requests at runtime. BinaryGuard stays out of the request path.
 
-The [joint acceptance record](docs/phase-5-report.md) covers static checks on [AMD64](experiments/phase-5/amd64/receipt.json) and [ARM64](experiments/phase-5/arm64/receipt.json). The 60 paired inference requests ran on ARM64 only. A new candidate needs a new audit.
+The [original joint acceptance record](docs/phase-5-report.md) covers static checks on [AMD64](experiments/phase-5/amd64/receipt.json) and [ARM64](experiments/phase-5/arm64/receipt.json). The 60 paired inference requests ran on ARM64 only. A new candidate needs a new audit.
 
 [Contributing](CONTRIBUTING.md) · [Code of conduct](CODE_OF_CONDUCT.md) · [Third-party software](THIRD_PARTY.md) · [Privacy review](docs/release/privacy.md) · [Roadmap](ROADMAP.md)
