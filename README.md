@@ -1,12 +1,25 @@
-![BinaryGuard · Static ELF audits for Linux releases](docs/media/binaryguard.svg)
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/media/wordmark-dark.svg">
+    <img width="470" src="docs/media/wordmark.svg" alt="BinaryGuard">
+  </picture>
+</p>
 
 <div align="center">
 
-[简体中文](README.zh-CN.md)　**English**　 · 　**[Quickstart](#quickstart)**　 · 　[Use in CI](#use-in-ci)　 · 　[Timings](#audit-time)　 · 　[Docs](docs/README.md)　 [![CI](https://github.com/Zykis1024/BinaryGuard/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Zykis1024/BinaryGuard/actions/workflows/ci.yml)
+Check Linux ELF files without running them. Stop a release in CI when dependencies or hardening violate policy.
+
+**[Quickstart](#quickstart)**　 · 　[Watch demo](https://zykis1024.github.io/SecureLLM-Infra-Lab/#audit)　 · 　[Docs](docs/README.md)　 · 　[简体中文](README.zh-CN.md)
 
 </div>
 
-**BinaryGuard** checks Linux executables with C++20 and LLVM 18. Audit an existing ELF without running it, or follow a trusted CMake build from individual translation units to the final artifact.
+[![One dependency, two roles. The policy gate exits with code 1.](docs/media/replay.gif)](https://zykis1024.github.io/SecureLLM-Infra-Lab/#audit)
+
+<div align="center">
+
+[Replay script](examples/release_gate.sh)　 · 　[Walkthrough](docs/tour.md)　 · 　[![CI](https://github.com/Zykis1024/BinaryGuard/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Zykis1024/BinaryGuard/actions/workflows/ci.yml)
+
+</div>
 
 ## Same ELF, different verdicts
 
@@ -16,8 +29,6 @@ Put the same bytes in two release slots. The server may depend on `libm.so.6`. T
 | --- | --- | --- | --- |
 | `bin/modelshield-cli` | `2f7c57bf1cec` | **reject** | pass |
 | `bin/modelshield-server` | `2f7c57bf1cec` | **pass** | pass |
-
-[Five policy checks](#five-checks-per-executable)　 · 　[CLI and reports](docs/guide.md)　 · 　[GitHub Actions workflow](examples/standalone/github-actions.yml)
 
 ## Quickstart
 
@@ -43,7 +54,8 @@ sh examples/quickstart.sh
 
 </details>
 
-The [demo](examples/audit_demo.py) checks all three exit codes and validates a fresh report for each case. The last two cases are intentional. The script succeeds only when all expectations hold.
+<details>
+<summary>Expected results for all three reports</summary>
 
 ```text
 PASS    exit 0   2 files matched, 10 rules passed
@@ -52,67 +64,21 @@ ERROR   exit 2   digest_mismatch, no artifact decisions
 OK      3 fresh v1 reports verified
 ```
 
-[Keep and inspect the reports](docs/guide.md#keep-the-demo-reports) · [Build on macOS](docs/guide.md#build-and-test) · [Verify archived results with Python](#audit-time)
+</details>
 
-| Starting point | Entry point | Question |
-| --- | --- | --- |
-| One ELF or a batch | [`scan` and SARIF](docs/phase-6-report.md) · [`abi`](docs/linux-abi.md) | Do dependencies, hardening and load layout meet policy? |
-| A release manifest and two executables | [Run the demo](#quickstart) · [v1 report](contracts/v1/report.schema.json) | Do both files match the manifest and their assigned roles? |
-| A CMake project you maintain | [Check translation units](#from-compilation-to-linking) | Which unit lacks stack protection? Which attributes survive optimization? |
+## Use in CI
 
-## How the audit works
+The quickstart succeeds after verifying all three outcomes. With the image built, run the gate below to propagate the real policy rejection to the caller. Expect **exit 1**. This local rehearsal publishes nothing.
 
-![Two ELF snapshots must match the manifest before role checks. Exit 0 passes policy, 1 rejects, 2 indicates an error.](docs/media/audit.svg)
+```sh
+sh examples/release_gate.sh --docker
+```
 
-| Command | Result |
-| --- | --- |
-| `inspect` | Read one ELF and print its headers, interpreter, Build ID, dependencies and SHA-256. |
-| `abi` | Check seven layout conditions including the entry point, segments and permissions for a 4 KiB page profile. |
-| `scan` | Apply standalone policy to a batch, compare builds or policies and export SARIF. |
-| `verify` | Match both programs to the declared identities using the same byte snapshots used for parsing. |
-| `check` | Explain each rule on stdout. A file mismatch stops the check before policy evaluation. |
-| `audit` | Write a [v1 report](contracts/v1/report.schema.json) to a fresh path with a run ID, timestamp and input digests. |
-
-**Release behavior.** Exit 0 permits the caller to continue validating the report. Exit 1 blocks release and preserves all ten decisions. Exit 2 also blocks release. A report may be absent. Never reuse a previous one. [Consumer checks](docs/guide.md#consume-a-report)
+[GitHub Action](action.yml) · [SARIF workflow](examples/standalone/github-actions.yml) · [CLI guide](docs/guide.md)
 
 ## Five checks per executable
 
-| Rule | Required by the [ModelShield policy](policies/modelshield-v1.json) |
-| --- | --- |
-| PIE | Dynamic executable with an interpreter, `ET_DYN` and the PIE flag. |
-| Full RELRO | A valid RELRO range inside a load segment, with immediate binding. |
-| NX stack | Exactly one GNU stack header with read and write permissions only. |
-| Search paths | Neither RPATH nor RUNPATH, including empty entries. |
-| Dependencies | Architecture-specific loader and an allowlist of direct libraries for each role. |
-
-The current manifest fixes two paths and roles. Targets are dynamically linked little-endian ELF64 files for Linux AMD64 or ARM64. The tool checks file properties. It cannot establish build provenance, inspect runtime memory permissions or prove the absence of vulnerabilities. [Scope and limits](docs/guide.md#scope-and-limits)
-
-## From compilation to linking
-
-Continue on the native Ubuntu 24.04 setup above. The tests compare two clean builds of a mixed C/C++ project and exercise missing bitcode, duplicate definitions and absent stack protection.
-
-```sh
-sudo apt-get install -y clang-18
-./tools/check.sh release
-python3 -I tests/modules.py
-python3 -I tests/cmake_evidence.py
-```
-
-1. The [collector](tools/cmake_evidence.py) joins the CMake File API to the compilation database by target and source. It records digests for commands, bitcode, objects, libraries and executables.
-2. The [LLVM pass](ir/evidence.cpp) counts function attributes. The [analyzer](tools/modules.py) checks each unit, the linked module and O2 output separately. It retains the indices of failing inputs.
-3. The [ModelShield integration](https://github.com/Zykis1024/ModelShield-CPP/blob/main/docs/build-audit.md) builds the publisher and server separately, then checks ABI layout and hardening on both ELF files.
-
-CMake and Ninja run project code. Collect evidence only from trusted sources. The separate IR experiment cannot prove the native linker used LTO. [Evidence format and limits](docs/ir-evidence.md)
-
-### Use in CI
-
-The [composite action](action.yml) scans a Linux executable and writes JSON and SARIF. The [consumer workflow](examples/standalone/github-actions.yml) uses a reviewed copy in `vendor/binaryguard`. Pull requests run with read-only permissions. Only pushes to `main` can upload SARIF to code scanning.
-
-- Build from `main` for `scan`. With the Docker image above, run `sh examples/standalone/demo.sh --docker` to see how one added dependency changes a decision.
-- [Batch scans](docs/scan-budget.md) accept up to 64 targets, with a 128 MiB per-file limit and a 512 MiB aggregate read budget.
-- The [64-case compiler matrix](docs/compiler-matrix.md) varies GCC and Clang, architecture, optimization, binding and stripping. It cross-checks GNU readelf and sha256sum.
-
-**Read the code.** Follow the [CLI](app/main.cpp) through [file snapshots](src/snapshot.cpp), [ELF parsing](src/elf.cpp) and [role policy](src/policy.cpp). Find the decision that explains the two outcomes at the top of this page.
+The [paired policy](policies/modelshield-v1.json) checks PIE, full RELRO, NX stack, search paths and direct dependencies for little-endian, dynamically linked ELF64 on Linux AMD64 and ARM64. [Scope](docs/tour.md#five-checks-per-executable) · [LLVM and CMake](docs/ir-evidence.md)
 
 ## Audit time
 
@@ -120,26 +86,11 @@ The [composite action](action.yml) scans a Linux executable and writes JSON and 
 
 An ARM64 CLI on Docker Linux (Apple M5) audited two real ModelShield candidate directories. Each point includes process startup, two file reads, verification, policy checks, a report on tmpfs and process exit. **All 80 measured runs completed successfully.** Each target had two additional warmups. The file sizes differ, so these timings cannot rank CPU architectures.
 
-Recheck the [archived measurements](experiments/phase-4/linux-arm64.json) and [joint evidence](experiments/phase-5/acceptance.json) offline on Linux or macOS with Python 3.9+. These commands check saved records without issuing a new audit.
-
-```sh
-python3 -I tests/evidence.py
-python3 -I tests/joint_record.py
-```
-
-[Method](docs/phase-4-report.md) · [Chart source](tools/readme_chart.py) · [Two-architecture test matrix](experiments/phase-2/matrix.json)
-
-## Where BinaryGuard fits
-
-[ModelShield-CPP](https://github.com/Zykis1024/ModelShield-CPP) supplies the final CLI, server and manifest. Its release gate verifies BinaryGuard's report alongside image and test evidence. The [SecureLLM-Infra-Lab gateway](https://github.com/Zykis1024/SecureLLM-Infra-Lab) handles requests at runtime. BinaryGuard stays out of the request path.
-
-The [original joint acceptance record](docs/phase-5-report.md) covers static checks on [AMD64](experiments/phase-5/amd64/receipt.json) and [ARM64](experiments/phase-5/arm64/receipt.json). The 60 paired inference requests ran on ARM64 only. A new candidate needs a new audit.
-
-[v0.5.0 pre-release](https://github.com/Zykis1024/BinaryGuard/releases/tag/v0.5.0) · [Changelog](CHANGELOG.md) · [Release notes](docs/release/README.md) · [Apache-2.0](LICENSE) · [Security policy](SECURITY.md)
-
-[Contributing](CONTRIBUTING.md) · [Code of conduct](CODE_OF_CONDUCT.md) · [Third-party software](THIRD_PARTY.md) · [Privacy review](docs/release/privacy.md) · [Roadmap](ROADMAP.md)
+[Method](docs/phase-4-report.md) · [Archived v0.5.0 pre-release](https://github.com/Zykis1024/BinaryGuard/releases/tag/v0.5.0) · Build from main for `scan`.
 
 ---
+
+[Security](SECURITY.md) · [Contribute](CONTRIBUTING.md) · [Apache-2.0](LICENSE) · [Third-party software](THIRD_PARTY.md)
 
 <div align="center">
 
